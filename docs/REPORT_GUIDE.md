@@ -36,12 +36,12 @@ Khi nhận file này, AI đóng vai **người hỗ trợ viết báo cáo của
 | 3 | Đồ án tốt nghiệp | Kế thừa giai đoạn 2 | Hệ thống hoàn chỉnh |
 
 - **Môn Web và môn DB dùng chung một database.** Schema thiết kế ở môn DB chính là schema của sản phẩm web.
-- **Chia việc giai đoạn 1** (chốt 2026-12-02; chi tiết task ở sheet "Kế hoạch chia việc môn Web", cột "Phần"): nhóm 4 người, **chia theo độ khó**. Trưởng nhóm và designer (làm tiếp đồ án tốt nghiệp) nhận phần khó; thành viên A và B làm chức năng thêm, sửa, xem, tìm kiếm theo khuôn mẫu có sẵn. File này dùng khi làm phần báo cáo. Trưởng nhóm review và merge mọi Pull Request.
+- **Chia việc giai đoạn 1** (chốt 2026-12-02; chi tiết task ở sheet "Kế hoạch chia việc môn Web", cột "Phần"): nhóm 4 người, **chia theo mảng việc**: phần 1 (trưởng nhóm) phụ trách database, SQL nâng cao, backend các luồng nhiều bước và kiểm thử tự động; phần 2 (designer) phụ trách thiết kế và frontend các màn hình nhiều bước; phần 3 và 4 (thành viên A, B) mỗi phần làm trọn màn hình và API của một nhóm chức năng theo khuôn module mẫu. File này dùng khi làm phần báo cáo. Trưởng nhóm review và merge mọi Pull Request.
 
 | Phần (sheet) | Người | Việc chính | Phần báo cáo |
 |---|---|---|---|
-| 1 | Trưởng nhóm | Database (toàn bộ bảng, SP, trigger), backend các luồng khó, kiểm thử tự động, CI | Kiến trúc hệ thống; kế hoạch và kết quả kiểm thử chung |
-| 2 | Designer | Figma toàn bộ màn hình, design system; frontend màn hình khó (hàng đợi, khám bệnh, thu phí, cấp phát, tổng quan, trang in) | Thiết kế giao diện (bộ nhận diện, sơ đồ website, từng màn hình); kết quả hiện thực giao diện |
+| 1 | Trưởng nhóm | Database (toàn bộ bảng, SP, trigger), backend các luồng nhiều bước, kiểm thử tự động, CI | Kiến trúc hệ thống; kế hoạch và kết quả kiểm thử chung |
+| 2 | Designer | Figma toàn bộ màn hình, design system; frontend màn hình nhiều bước (hàng đợi, khám bệnh, thu phí, cấp phát, tổng quan, trang in) | Thiết kế giao diện (bộ nhận diện, sơ đồ website, từng màn hình); kết quả hiện thực giao diện |
 | 3 | Thành viên A | Bệnh nhân, chuyên khoa, dịch vụ khám (màn hình + API + test) | Giới thiệu; khảo sát 2 hệ thống tương tự; chức năng và kiểm thử phần mình; ghép và định dạng bản cuối |
 | 4 | Thành viên B | Lịch hẹn, thuốc, nhập kho, thông báo (màn hình + API + test) | Sơ đồ use case và đặc tả; chức năng và kiểm thử phần mình; kết luận; ghép video demo |
 

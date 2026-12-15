@@ -4,13 +4,13 @@
 
 ## Công nghệ
 
-| Thành phần | Công nghệ                                    |
-| ---------- | -------------------------------------------- |
-| Backend    | Laravel 13 (PHP 8.4), API JSON `/api/v1/...` |
-| Database   | MySQL 8.4                                    |
-| Frontend   | React + Vite + TypeScript                    |
-| Kiểm thử   | Playwright (Page Object)                     |
-| Môi trường | Docker Compose                               |
+| Thành phần | Công nghệ |
+|---|---|
+| Backend | Laravel 13 (PHP 8.4), API JSON `/api/v1/...` |
+| Database | MySQL 8.4 |
+| Frontend | React + Vite + TypeScript |
+| Kiểm thử | Playwright (Page Object) |
+| Môi trường | Docker Compose |
 
 Tài liệu dự án nằm trong [`docs/`](docs/). Nghiệp vụ, dữ liệu và quy ước đặt tên xem ở [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md).
 
@@ -37,32 +37,32 @@ docker compose run --rm app php artisan key:generate
 docker compose up -d
 ```
 
-| Địa chỉ               | Dịch vụ                                              |
-| --------------------- | ---------------------------------------------------- |
-| http://127.0.0.1:8000 | Ứng dụng                                             |
+| Địa chỉ | Dịch vụ |
+|---|---|
+| http://127.0.0.1:8000 | Ứng dụng |
 | http://127.0.0.1:8081 | phpMyAdmin (tài khoản `DB_USERNAME` / `DB_PASSWORD`) |
 
 ## Lệnh thường dùng
 
-| Việc                 | Lệnh                                           |
-| -------------------- | ---------------------------------------------- |
-| Bật / tắt            | `docker compose up -d` / `docker compose down` |
-| Trạng thái container | `docker compose ps`                            |
-| Xem log ứng dụng     | `docker compose logs -f app`                   |
-| Lệnh artisan         | `docker compose exec app php artisan <lệnh>`   |
-| Lệnh Composer        | `docker compose exec app composer <lệnh>`      |
-| Xóa dữ liệu MySQL    | `docker compose down -v`                       |
+| Việc | Lệnh |
+|---|---|
+| Bật / tắt | `docker compose up -d` / `docker compose down` |
+| Trạng thái container | `docker compose ps` |
+| Xem log ứng dụng | `docker compose logs -f app` |
+| Lệnh artisan | `docker compose exec app php artisan <lệnh>` |
+| Lệnh Composer | `docker compose exec app composer <lệnh>` |
+| Xóa dữ liệu MySQL | `docker compose down -v` |
 
 Sau khi `git pull`: nếu `composer.lock` thay đổi thì chạy `docker compose exec app composer install`; nếu `compose.yaml` hoặc `docker/` thay đổi thì chạy `docker compose up -d --build`.
 
 ## Xử lý lỗi
 
-| Lỗi                                  | Cách xử lý                                                  |
-| ------------------------------------ | ----------------------------------------------------------- |
-| Không kết nối được Docker            | Mở Docker Desktop                                           |
-| `no configuration file provided`     | Chạy lệnh trong thư mục gốc dự án                           |
+| Lỗi | Cách xử lý |
+|---|---|
+| Không kết nối được Docker | Mở Docker Desktop |
+| `no configuration file provided` | Chạy lệnh trong thư mục gốc dự án |
 | Cổng 3306, 8000 hoặc 8081 đã bị dùng | Tắt chương trình đang chiếm cổng đó (ví dụ MySQL của XAMPP) |
-| `DB_PASSWORD variable is not set`    | Kiểm tra file `.env`                                        |
+| `DB_PASSWORD variable is not set` | Kiểm tra file `.env` |
 
 ## Quy ước đóng góp
 

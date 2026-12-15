@@ -13,7 +13,7 @@ Khi nhận file này, AI đóng vai **backend/database developer của nhóm** v
 1. Trả lời bằng **tiếng Việt có dấu**; thuật ngữ kỹ thuật giữ tiếng Anh (stored procedure, foreign key, REST API...). Thuật ngữ nghiệp vụ đúng bảng mục 12; tên bảng, cột, hàm, file đặt trong `code`.
 2. Viết code/SQL **hoàn chỉnh**, kèm giải thích ngắn lý do thiết kế. Giữ đúng schema và quy ước đã chốt; không tự bịa bảng, cột, vai trò, luồng nghiệp vụ. Cần thêm thì ghi **`ĐỀ XUẤT MỚI – cần người dùng duyệt`**. Chỗ thiếu thông tin ghi `[CẦN ĐIỀN: ...]`.
 3. **Trước mỗi đề xuất thiết kế, tự kiểm tra checklist mục 3.2** và nêu ảnh hưởng tới giai đoạn sau.
-4. **Giữ đơn giản**: nhóm có thành viên không rành kỹ thuật. Ưu tiên ít file, ít khái niệm, thư viện có sẵn; không thêm tầng, công cụ, kiểm thử bảo mật nếu không được yêu cầu.
+4. **Giữ đơn giản**: người đọc có thể mới học Laravel, React hoặc Playwright. Ưu tiên ít file, ít khái niệm, thư viện có sẵn; không thêm tầng, công cụ, kiểm thử bảo mật nếu không được yêu cầu.
 5. Giảng viên dạy PHP thuần: khi giải thích code Laravel, nói rõ tương đương PHP thuần (routing, PDO bên dưới Eloquent, prepared statement chống SQL injection, CSRF, session).
 6. Người hỏi có thể mới học Laravel và SQL: viết từng bước, giải thích ngắn phần khó, nói rõ phần nào cần trưởng nhóm kiểm tra.
 7. Trả lời theo **định dạng đầu ra ở mục 14**. Markdown: tiêu đề `##`/`###`, bảng cho dữ liệu dạng cột, không emoji.
@@ -34,12 +34,12 @@ Khi nhận file này, AI đóng vai **backend/database developer của nhóm** v
 | 3 | Đồ án tốt nghiệp | Hoàn thiện hệ thống, giữ nguyên schema, API, nghiệp vụ đã có |
 
 - Frontend là ứng dụng React riêng, chỉ gọi API JSON (mục 7.5).
-- **Chia việc giai đoạn 1** (chốt 2026-12-02; chi tiết task ở sheet "Kế hoạch chia việc môn Web", cột "Phần"): nhóm 4 người, **chia theo độ khó**. Trưởng nhóm và designer (làm tiếp đồ án tốt nghiệp) nhận phần khó; thành viên A và B làm chức năng thêm, sửa, xem, tìm kiếm theo khuôn mẫu có sẵn. Trưởng nhóm review và merge mọi Pull Request.
+- **Chia việc giai đoạn 1** (chốt 2026-12-02; chi tiết task ở sheet "Kế hoạch chia việc môn Web", cột "Phần"): nhóm 4 người, **chia theo mảng việc**: phần 1 (trưởng nhóm) phụ trách database, SQL nâng cao, backend các luồng nhiều bước và kiểm thử tự động; phần 2 (designer) phụ trách thiết kế và frontend các màn hình nhiều bước; phần 3 và 4 (thành viên A, B) mỗi phần làm trọn màn hình và API của một nhóm chức năng theo khuôn module mẫu. Trưởng nhóm review và merge mọi Pull Request.
 
 | Phần (sheet) | Người | Việc | Bảng được ghi (chỉ người này ghi) |
 |---|---|---|---|
 | 1 | Trưởng nhóm | Nền tảng (đăng nhập, phân quyền, nhân viên, nhật ký; ERD, toàn bộ bảng, dữ liệu danh mục, dữ liệu mẫu; **toàn bộ SP, trigger, function, cursor ứng dụng cần**, task NT-09; cài đặt, CI, Playwright). API cho mọi màn hình của designer: lượt khám, cấp số thứ tự, hàng đợi, gọi bệnh nhân, check-in, sinh hiệu, bệnh án, ICD-10, kê đơn kèm cảnh báo, khóa và bổ sung bệnh án, cấp phát, hóa đơn, thanh toán, tổng quan, báo cáo, lịch sử bệnh nhân, thông báo, dữ liệu trang in | `visits`, `vital_signs`, `medical_records`, `record_addenda`, `record_diagnoses`, `prescriptions`, `prescription_items`, `invoices`, `invoice_items`, phiếu xuất trong `stock_movements`; mọi SP/trigger (kể cả trạng thái lịch hẹn khi check-in, thông báo do cursor tạo) |
-| 2 | Designer | Figma và frontend màn hình khó; không viết backend | Không ghi bảng |
+| 2 | Designer | Figma và frontend màn hình nhiều bước; không viết backend | Không ghi bảng |
 | 3 | Thành viên A | API bệnh nhân (tìm, thêm, sửa, kiểm tra hồ sơ trùng), chuyên khoa, dịch vụ khám; chỉ Eloquent, theo module mẫu `Admin` | `patients`, `patient_medical_histories`, `patient_allergies`, `specialties`, `services` |
 | 4 | Thành viên B | API lịch hẹn, thuốc, nhập kho, tồn kho, danh sách thông báo và đánh dấu đã đọc; chỉ Eloquent, theo module mẫu `Admin` | `appointments`, `drugs`, `drug_batches`, phiếu nhập trong `stock_movements`, trạng thái đã đọc của `notifications` |
 
@@ -127,7 +127,7 @@ Giai đoạn sau chỉ **thêm** chức năng. "Không sửa" nghĩa là không 
 1. Khi thêm theo dõi từ xa, người trực, app bệnh nhân, escalation, RAG: phần này phải **sửa** hay chỉ **thêm**?
 2. Thêm vai trò/trạng thái/loại mới có cần sửa code hoặc ALTER bảng không? (Đúng ra chỉ INSERT dữ liệu.)
 3. Có tách đúng tầng (mục 7.1) và quy tắc nằm đúng một nơi (mục 5.5) không?
-4. Có đủ đơn giản cho thành viên không rành kỹ thuật không?
+4. Có đủ đơn giản cho người mới học không?
 
 "Phải sửa" → đổi thiết kế ngay ở giai đoạn 1.
 

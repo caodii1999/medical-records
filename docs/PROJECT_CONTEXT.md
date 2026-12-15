@@ -1,23 +1,21 @@
 # Project Context: Hệ thống Quản lý Bệnh án
 
 > File này là ngữ cảnh chung cho mọi cuộc trò chuyện về dự án. Đọc kỹ trước khi trả lời. Khi thông tin trong file mâu thuẫn với yêu cầu mới của người dùng, ưu tiên yêu cầu mới và nhắc người dùng cập nhật file.
-> **Cập nhật lần cuối: 2026-12-15** (máy dev chạy backend và database bằng Docker: PHP 8.4, MySQL 8.4, phpMyAdmin; frontend và Playwright chạy trên máy; bỏ XAMPP). Lần trước 2026-12-02 (đổi sang Laravel 13, vì trang tải XAMPP không còn bản PHP 8.2; làm lại source từ đầu theo từng bước; chia việc môn Web theo độ khó: trưởng nhóm và designer làm phần khó, thành viên A và B làm chức năng thêm, sửa, xem; toàn bộ SQL nâng cao do trưởng nhóm viết). Lần trước 2026-11-23: tinh giản (Laravel 12 trên XAMPP, bỏ kiểm thử bảo mật, bỏ PHPUnit, bỏ tầng Repository, 12 mã quyền, bỏ chế độ mock, CI rút gọn, Playwright theo Page Object).
+> **Cập nhật lần cuối: 2026-12-15.**
 
 ---
 
-## 1. Người dùng và cách hỗ trợ
+## 1. Vai trò và cách hỗ trợ
 
-- **Người dùng**: QA Engineer (manual + automation: Java Selenium, TypeScript Playwright), đang học văn bằng 2 ngành Công nghệ Thông tin tại UIT.
-- **Vai trò trong nhóm**: trưởng nhóm, mạnh nhất về **Backend + Database**, review và merge mọi Pull Request. Giai đoạn 1 cả 4 người cùng code, chia theo độ khó (mục 3): trưởng nhóm và designer làm phần khó, hai thành viên còn lại làm chức năng thêm, sửa, xem; giai đoạn 2–3 người dùng là người code duy nhất.
+- **Người dùng** (người duy trì file này): trưởng nhóm, review và merge mọi Pull Request. Giai đoạn 1 cả 4 người cùng code, chia theo mảng việc (mục 3).
 - **Ngôn ngữ trao đổi**: tiếng Việt. Thuật ngữ kỹ thuật giữ tiếng Anh (stored procedure, foreign key, REST API...).
 - **Cách hỗ trợ mong muốn**:
   - Viết code/SQL hoàn chỉnh khi được yêu cầu, kèm giải thích ngắn lý do thiết kế.
   - Luôn giữ thống nhất với quy ước đặt tên và schema đã chốt trong file này.
-  - **Giữ dự án đơn giản**: nhóm có thành viên không rành kỹ thuật; khi có hai cách, chọn cách ít file, ít khái niệm, ít bước cài đặt hơn.
+  - **Giữ dự án đơn giản**: người đọc có thể mới học Laravel, React hoặc Playwright; khi có hai cách, chọn cách ít file, ít khái niệm, ít bước cài đặt hơn.
   - Khi đề xuất thay đổi schema hoặc kiến trúc, nêu rõ ảnh hưởng đến các môn sau (đặc biệt việc migrate sang Java + Docker).
-  - Mảng kiểm thử là thế mạnh của người dùng: có thể đề xuất test case, Playwright/Selenium script, nhưng không cần giải thích kiến thức QA cơ bản.
   - Với phần báo cáo: viết nội dung **gốc**, không sao chép từ nguồn mạng (môn DB kiểm tra Turnitin, trùng trên 25% là 0 điểm).
-- **Dự án cũng là portfolio** của người dùng (định hướng SDET/developer): README rõ ràng, bộ test tự động, CI chạy xanh trên GitHub là các tiêu chí chất lượng cần giữ xuyên suốt.
+- **Tiêu chí chất lượng giữ xuyên suốt**: README rõ ràng, bộ test tự động, CI chạy xanh trên GitHub.
 
 ---
 
@@ -36,7 +34,7 @@ Tất cả các môn dùng **cùng một chủ đề**: **Hệ thống Quản l�
 
 User flow gốc (FigJam): https://www.figma.com/board/E0aPKI2lha4hciL8vP4Mqo/User-flow-%E2%80%93-Qu%E1%BA%A3n-l%C3%BD-b%E1%BB%87nh-%C3%A1n?node-id=0-1
 
-Mã nguồn: repo GitHub `caodii1999/medical-records` (private, nhánh `main`), tạo ngày 2026-12-15 khi làm lại từ đầu bằng Docker.
+Mã nguồn: repo GitHub `caodii1999/medical-records` (public, nhánh `main`), tạo ngày 2026-12-15 khi làm lại từ đầu bằng Docker. Ruleset `bao-ve-main` trên `main`: chặn xóa nhánh và force push, bắt buộc qua Pull Request có 1 lượt duyệt, commit mới thì phải duyệt lại; trưởng nhóm (repository admin) được bỏ qua yêu cầu duyệt nhưng vẫn phải qua Pull Request. Khi có CI thì thêm điều kiện CI xanh. Không đưa link Google Sheet, Google Doc đang để "ai có link đều sửa được" vào repo.
 
 Tài liệu của nhóm trên Google Drive:
 - Kế hoạch chia việc và danh sách task: Google Sheet "Kế hoạch chia việc môn Web" (trang Chia việc, Task, Tiến độ, Quy tắc làm độc lập).
@@ -47,12 +45,12 @@ Tài liệu của nhóm trên Google Drive:
 ## 3. Phạm vi làm việc và quy ước dùng AI
 
 ### Chia việc giai đoạn 1 (môn Web)
-- Nhóm 4 người, **chia theo độ khó** (chốt ngày 2026-12-02): chỉ trưởng nhóm và designer làm tiếp đồ án tốt nghiệp, nên phần khó (SQL nâng cao, nghiệp vụ nhiều bước, đồng thời, tự làm mới) dồn về hai người này; thành viên A và B làm các chức năng thêm, sửa, xem, tìm kiếm theo khuôn module mẫu `Admin`. Môn Web chấm điểm chung cả nhóm. Chi tiết từng task nằm ở sheet "Kế hoạch chia việc môn Web" (cột "Phần": Phần 1 = trưởng nhóm, Phần 2 = designer, Phần 3 = thành viên A, Phần 4 = thành viên B).
+- Nhóm 4 người, **chia theo mảng việc** (chốt ngày 2026-12-02): phần 1 phụ trách database, SQL nâng cao, backend các luồng nhiều bước (đồng thời, tự làm mới) và kiểm thử tự động; phần 2 phụ trách thiết kế và frontend các màn hình nhiều bước; phần 3 và 4 mỗi phần làm trọn màn hình và API của một nhóm chức năng theo khuôn module mẫu `Admin`. Môn Web chấm điểm chung cả nhóm. Chi tiết từng task nằm ở sheet "Kế hoạch chia việc môn Web" (cột "Phần": Phần 1 = trưởng nhóm, Phần 2 = designer, Phần 3 = thành viên A, Phần 4 = thành viên B).
 
 | Phần | Người | Việc | Bảng được ghi (chỉ người này ghi) |
 |---|---|---|---|
-| 1 | Trưởng nhóm | Nền tảng: đăng nhập, phân quyền, nhân viên, nhật ký truy cập; khung trang, menu, danh sách đường dẫn; ERD và file SQL tạo toàn bộ bảng; dữ liệu danh mục; dữ liệu mẫu đủ mọi trạng thái; **toàn bộ SP, trigger, function, cursor ứng dụng cần** (task NT-09); cài đặt dự án, CI, Playwright. Backend: API cho mọi màn hình của designer (lượt khám, cấp số thứ tự, hàng đợi, gọi bệnh nhân, check-in, sinh hiệu, bệnh án, ICD-10, kê đơn kèm cảnh báo, khóa và bổ sung bệnh án, cấp phát, hóa đơn, thanh toán, tổng quan, báo cáo, lịch sử bệnh nhân, thông báo, dữ liệu trang in). Kiểm thử: Playwright cho các luồng khó, E2E đầu-cuối. Báo cáo: kiến trúc hệ thống; kế hoạch và kết quả kiểm thử | `visits`, `vital_signs`, `medical_records`, `record_addenda`, `record_diagnoses`, `prescriptions`, `prescription_items`, `invoices`, `invoice_items`, phiếu xuất trong `stock_movements`; mọi SP/trigger (kể cả trạng thái lịch hẹn khi check-in, thông báo mới do cursor tạo) |
-| 2 | Designer | Design system và component dùng chung; Figma toàn bộ màn hình của cả 4 người. Frontend các màn hình khó: hàng đợi hôm nay, hàng đợi khám (tự làm mới); khám bệnh nhiều bước, kê đơn có cảnh báo, bệnh án đã khóa và bổ sung; cấp phát thuốc; hóa đơn, thanh toán; tổng quan, báo cáo thống kê, lịch sử bệnh nhân (biểu đồ); 3 trang in; chuông thông báo; gắn `data-testid`. Báo cáo: thiết kế giao diện, kết quả giao diện | Không ghi bảng: chỉ làm giao diện, gọi API của trưởng nhóm |
+| 1 | Trưởng nhóm | Nền tảng: đăng nhập, phân quyền, nhân viên, nhật ký truy cập; khung trang, menu, danh sách đường dẫn; ERD và file SQL tạo toàn bộ bảng; dữ liệu danh mục; dữ liệu mẫu đủ mọi trạng thái; **toàn bộ SP, trigger, function, cursor ứng dụng cần** (task NT-09); cài đặt dự án, CI, Playwright. Backend: API cho mọi màn hình của designer (lượt khám, cấp số thứ tự, hàng đợi, gọi bệnh nhân, check-in, sinh hiệu, bệnh án, ICD-10, kê đơn kèm cảnh báo, khóa và bổ sung bệnh án, cấp phát, hóa đơn, thanh toán, tổng quan, báo cáo, lịch sử bệnh nhân, thông báo, dữ liệu trang in). Kiểm thử: Playwright cho các luồng nhiều bước, E2E đầu-cuối. Báo cáo: kiến trúc hệ thống; kế hoạch và kết quả kiểm thử | `visits`, `vital_signs`, `medical_records`, `record_addenda`, `record_diagnoses`, `prescriptions`, `prescription_items`, `invoices`, `invoice_items`, phiếu xuất trong `stock_movements`; mọi SP/trigger (kể cả trạng thái lịch hẹn khi check-in, thông báo mới do cursor tạo) |
+| 2 | Designer | Design system và component dùng chung; Figma toàn bộ màn hình của cả 4 người. Frontend các màn hình nhiều bước: hàng đợi hôm nay, hàng đợi khám (tự làm mới); khám bệnh nhiều bước, kê đơn có cảnh báo, bệnh án đã khóa và bổ sung; cấp phát thuốc; hóa đơn, thanh toán; tổng quan, báo cáo thống kê, lịch sử bệnh nhân (biểu đồ); 3 trang in; chuông thông báo; gắn `data-testid`. Báo cáo: thiết kế giao diện, kết quả giao diện | Không ghi bảng: chỉ làm giao diện, gọi API của trưởng nhóm |
 | 3 | Thành viên A | Màn hình + API: tìm, thêm, sửa bệnh nhân (tiền sử, dị ứng, cảnh báo hồ sơ trùng); chuyên khoa; dịch vụ khám, bảng giá. Test case + Playwright theo mẫu; chạy thử thủ công toàn hệ thống. Báo cáo: giới thiệu, khảo sát 2 hệ thống tương tự, phần của mình, ghép bản cuối | `patients`, `patient_medical_histories`, `patient_allergies`, `specialties`, `services` |
 | 4 | Thành viên B | Màn hình + API: lịch hẹn (đặt, hủy, xem theo ngày, hẹn tái khám); danh mục thuốc; nhập kho theo lô; xem tồn kho; danh sách thông báo, đánh dấu đã đọc. Test case + Playwright theo mẫu. Báo cáo: sơ đồ use case và đặc tả, phần của mình, kết luận, ghép video | `appointments`, `drugs`, `drug_batches`, phiếu nhập trong `stock_movements`, trạng thái đã đọc của `notifications` |
 
@@ -72,11 +70,11 @@ Tài liệu của nhóm trên Google Drive:
 - Tên thật từng người: `[CẦN ĐIỀN]` (hàng "Người phụ trách" trong sheet).
 - Hạng mục môn DB (IE103) chia sau, khi bàn tới môn DB.
 
-### Ưu tiên ở giai đoạn 2–3 (một người code)
-- Gần như toàn bộ khối lượng kỹ thuật dồn vào **một người code** (người dùng). Mọi đề xuất phải tính đến khối lượng thực tế: ưu tiên giải pháp đơn giản, thư viện có sẵn, ít thành phần cần vận hành.
+### Ưu tiên ở giai đoạn 2–3
+- Giai đoạn 2–3 ít người làm. Mọi đề xuất phải tính đến khối lượng thực tế: ưu tiên giải pháp đơn giản, thư viện có sẵn, ít thành phần cần vận hành.
 - Phạm vi user flow giai đoạn 2 khá lớn (app mobile, thiết bị ảo, rule engine, escalation nhiều tầng, Telegram, RAG cục bộ). Cần chốt **MVP** và thứ tự ưu tiên trước khi code, phần còn lại ghi là hướng phát triển.
 - App bệnh nhân ưu tiên web responsive/PWA dùng lại code React thay vì app native.
-- Kiểm thử tự động (Playwright/Selenium, test API) là thế mạnh của người dùng, dùng để bù cho khối lượng lớn.
+- Dùng kiểm thử tự động (Playwright, test API) để bù cho khối lượng lớn.
 - Thứ tự ưu tiên đề xuất cho giai đoạn 2–3 (chốt lại khi có yêu cầu chính thức của môn):
   1. Migrate Java + Docker, giữ nguyên nghiệp vụ giai đoạn 1 (bộ test giai đoạn 1 pass hết).
   2. Chỉ số từ thiết bị ảo → rule engine → màn hình cảnh báo trên web.
@@ -88,7 +86,7 @@ Tài liệu của nhóm trên Google Drive:
 Tất cả thành viên đều dùng AI hỗ trợ làm bài, và file này là ngữ cảnh chung cho mọi người. **Mọi đầu ra của AI phải theo đúng mẫu và thuật ngữ ở mục 12.** Ngoài ra:
 - **File này là nguồn sự thật duy nhất** về nghiệp vụ, schema, quy ước đặt tên. AI không tự bịa thêm bảng, cột, vai trò hay luồng nghiệp vụ ngoài những gì đã ghi ở đây. Nếu cần thêm, đề xuất rõ ràng là "đề xuất mới" để người dùng (trưởng nhóm) duyệt và cập nhật file.
 - **Không tự ý sửa schema**: thành viên khác chỉ được dùng schema đã chốt. Mọi thay đổi bảng/cột phải qua người dùng.
-- **Hỏi lại khi người hỏi không rành kỹ thuật**: trả lời bằng ngôn ngữ đơn giản, từng bước, kèm ví dụ cụ thể; nói rõ phần nào cần trưởng nhóm kiểm tra.
+- **Khi người hỏi mới học**: trả lời bằng ngôn ngữ đơn giản, từng bước, kèm ví dụ cụ thể; nói rõ phần nào cần trưởng nhóm kiểm tra.
 - **Báo cáo**: AI chỉ hỗ trợ dàn ý, diễn đạt, rà soát. Nội dung phải bám sát sản phẩm thật của nhóm (bảng thật, ảnh chụp thật, kết quả chạy thật), không viết chung chung kiểu sách giáo khoa. Văn phong AI dễ trùng nhau giữa các nhóm, nên mỗi thành viên phải tự viết lại theo ý mình trước khi nộp (Turnitin trên 25% là 0 điểm).
 - **Không đưa vào AI**: mật khẩu, thông tin đăng nhập thật, dữ liệu cá nhân thật.
 - **Code do AI viết phải chạy thử trên môi trường Docker của nhóm** trước khi commit; không dán nguyên khối code chưa hiểu vào dự án.
@@ -282,7 +280,7 @@ SP, trigger, function, cursor mà ứng dụng cần do trưởng nhóm viết (
 - Giảng viên dạy PHP thuần và HTML/CSS/JS thuần. Khi bảo vệ có thể bị hỏi những gì framework đang làm thay: phía Laravel là routing, kết nối DB bằng PDO bên dưới Eloquent, chống SQL injection, CSRF, session; phía React là component, state, cách React cập nhật DOM và tự escape dữ liệu khi hiển thị. Người dùng cần nắm phần này; khi giải thích code Laravel/React, Claude nên nói rõ tương ứng với PHP thuần / JS thuần là gì.
 - Báo cáo gồm: **giao diện**, **chức năng**, **kiểm thử**.
 - Thiết kế trên Figma trước, rồi code giao diện bằng React theo design system.
-- Phần kiểm thử là lợi thế của người dùng: test plan, test case, bug report, automation (Playwright TS theo Page Object) làm điểm cộng. **Không làm kiểm thử bảo mật** (đã bỏ ngày 2026-11-23 để giữ dự án đơn giản).
+- Phần kiểm thử: test plan, test case, bug report, automation (Playwright TS theo Page Object) làm điểm cộng. **Không làm kiểm thử bảo mật** (đã bỏ ngày 2026-11-23 để giữ dự án đơn giản).
 - Code môn Web là codebase gốc cho Chuyên đề và Đồ án, nên phải tuân theo nguyên tắc ở mục 7 (phân tầng, API JSON, migration SQL) ngay từ đầu.
 
 ---
@@ -309,7 +307,7 @@ Nói cách khác: việc chuyển PHP sang Java là thay đổi kỹ thuật đ�
 1. Khi thêm theo dõi từ xa, người trực, app bệnh nhân, escalation, RAG (mục 4.2), phần này có phải **sửa** không, hay chỉ cần **thêm**?
 2. Thêm vai trò/trạng thái/loại mới có cần sửa code hoặc ALTER bảng không? (Đúng ra chỉ cần INSERT dữ liệu.)
 3. Phần này có dịch sang Java (Spring Boot) được không?
-4. Có giữ được sự đơn giản cho thành viên không rành kỹ thuật không?
+4. Có giữ được sự đơn giản cho người mới học không?
 
 Nếu câu trả lời là "phải sửa", đổi thiết kế ngay ở giai đoạn 1.
 
@@ -543,7 +541,7 @@ Thư mục trong `features/` dùng tên module chữ thường, `kebab-case`: `p
 - **Chỉ dùng Playwright** (TypeScript) trong `e2e/` (bỏ PHPUnit ngày 2026-11-23): bộ duy nhất chạy lại được với backend Java để chứng minh nghiệp vụ không đổi.
 - Viết **API test tự động** (Playwright `request`) cho mọi endpoint giai đoạn 1.
 - Viết **E2E test** cho luồng đầu-cuối của một lượt khám (lễ tân → bác sĩ → lễ tân) (trưởng nhóm viết, dùng lại page object của cả nhóm).
-- Khi chuyển sang Java, chạy **nguyên bộ test đó** với backend Java. Pass hết nghĩa là hành vi cũ không bị hỏng. Đây cũng là nội dung báo cáo kiểm thử của môn Web, và là thế mạnh của người dùng.
+- Khi chuyển sang Java, chạy **nguyên bộ test đó** với backend Java. Pass hết nghĩa là hành vi cũ không bị hỏng. Đây cũng là nội dung báo cáo kiểm thử của môn Web.
 - Khi thêm chức năng giai đoạn 2, chạy lại bộ test giai đoạn 1 để chứng minh không sửa hỏng phần cũ (regression).
 - **Không làm kiểm thử bảo mật** (SQL injection, XSS, CSRF, giới hạn đăng nhập sai) — bỏ ngày 2026-11-23 để giữ dự án đơn giản. Test phân quyền (gọi API không có quyền → 403, chưa đăng nhập → 401) vẫn giữ vì là kiểm thử chức năng.
 - Test case bắt buộc phải có: hai lễ tân tạo lượt khám cùng lúc không trùng số; sửa bệnh án đã khóa bị chặn; cấp phát thuốc trừ đúng lô theo hạn dùng; kê thuốc bệnh nhân dị ứng hiện cảnh báo; thêm hồ sơ trùng hiện cảnh báo.
@@ -740,7 +738,7 @@ Câu hỏi / cảnh báo → tìm top-k đoạn liên quan → gửi cho Claude 
 | 2026-11 | Migrate sang Java + Docker ở đồ án; giữ nguyên schema | Kế thừa sản phẩm giai đoạn 1 |
 | 2026-11 | Tách tầng dữ liệu/nghiệp vụ, lưu SQL dạng file migration | Giảm công viết lại khi migrate |
 | 2026-11 | Mọi thành viên dùng AI, file này là ngữ cảnh chung | Giữ thống nhất schema và nghiệp vụ giữa các thành viên |
-| 2026-11 | Chuyên đề + Đồ án: 2 người (người dùng code, designer thiết kế) | Phạm vi phải chốt theo năng lực 1 người code |
+| 2026-11 | Chuyên đề + Đồ án làm với nhóm nhỏ | Phạm vi phải chốt theo khối lượng thực tế |
 | 2026-11 | Nguyên tắc: giai đoạn sau chỉ thêm, không sửa logic/nghiệp vụ cũ; thay đổi kỹ thuật do migrate PHP → Java vẫn làm | Chuyên đề và Đồ án kế thừa trực tiếp Web + DB |
 | 2026-11 | Frontend gọi API JSON; backend chỉ trả JSON | Môn Web cho tự do; frontend giữ nguyên khi lên Java |
 | 2026-11 | Mô phỏng phòng khám đa khoa, nhiều chuyên khoa; giữ 3 vai trò ở giai đoạn 1 | Sát thực tế nhưng không phức tạp |
@@ -778,7 +776,7 @@ Câu hỏi / cảnh báo → tìm top-k đoạn liên quan → gửi cho Claude 
 | 2026-11-23 | CI rút gọn: migrate + seed, build frontend, Playwright (bỏ Pint, ESLint trên CI) | Thành viên không bị báo đỏ vì định dạng code |
 | 2026-11-23 | Playwright theo mô hình Page Object: `pages/`, `apis/` để riêng, test case trong `tests/` | Test dễ đọc, locator nằm một chỗ |
 | 2026-11-23 | Chia việc theo sheet "Kế hoạch chia việc môn Web": phần 1 gồm cả thông báo, tổng quan, báo cáo; trưởng nhóm tạo toàn bộ bảng và dữ liệu mẫu ở nền tảng; mỗi bảng một phần ghi, đọc chéo trực tiếp từ bảng | Mỗi phần làm độc lập, không chờ nhau |
-| 2026-12-02 | Chia việc môn Web theo độ khó thay cho 4 phần chức năng: trưởng nhóm (database, toàn bộ SQL nâng cao, backend luồng khó, kiểm thử tự động), designer (Figma, frontend màn hình khó), thành viên A (bệnh nhân, chuyên khoa, dịch vụ), thành viên B (lịch hẹn, thuốc, nhập kho, thông báo) | Chỉ trưởng nhóm và designer làm tiếp đồ án tốt nghiệp; thành viên không phải học SQL nâng cao, trưởng nhóm đỡ review; môn Web chấm điểm chung |
+| 2026-12-02 | Chia việc môn Web theo mảng việc thay cho 4 phần chức năng: phần 1 (database, toàn bộ SQL nâng cao, backend các luồng nhiều bước, kiểm thử tự động), phần 2 (Figma, frontend các màn hình nhiều bước), phần 3 (bệnh nhân, chuyên khoa, dịch vụ), phần 4 (lịch hẹn, thuốc, nhập kho, thông báo) | SQL nâng cao nằm một chỗ, dễ kiểm soát khi nhiều bảng dùng chung; mỗi người làm trọn một mảng; môn Web chấm điểm chung |
 | 2026-12-02 | **XAMPP 8.4.28 + Laravel 13** cho cả nhóm; `composer.json` khóa platform PHP 8.4; CI dùng PHP 8.4 (phần XAMPP đã thay ngày 2026-12-15) | Trang tải XAMPP chính thức không còn bản PHP 8.2; Laravel 13 được vá bảo mật tới 17/3/2028 |
 | 2026-12-02 | Làm lại source từ đầu, trưởng nhóm tự làm từng bước theo hướng dẫn (bản cũ giữ ở `medical-records_mau` để tham khảo) | Trưởng nhóm hiểu từng phần của dự án trước khi hướng dẫn cả nhóm |
 | 2026-12-02 | Thêm kiểm thử hiệu năng (trưởng nhóm làm, sau khi luồng chính chạy được) | Bài mẫu khóa trước có kiểm thử hiệu năng; công cụ chốt khi tới bước đó |
