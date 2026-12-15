@@ -1,47 +1,16 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# Hướng dẫn cho công cụ AI
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+Dự án: Hệ thống Quản lý Bệnh án (Laravel 13 chỉ làm API, React, MySQL 8.4, Playwright).
 
-## Prerequisites
+Nguồn sự thật duy nhất về nghiệp vụ, schema, API và quy ước đặt tên là `docs/PROJECT_CONTEXT.md`. Đọc thêm theo loại việc:
 
-Verify that PHP and Composer are available:
+- Backend, database, SQL: `docs/BACKEND_GUIDE.md`
+- Frontend: `docs/FRONTEND_GUIDE.md`
+- Kiểm thử (Playwright): `docs/TEST_GUIDE.md`
+- Báo cáo: `docs/REPORT_GUIDE.md`
 
-```sh
-php -v
-composer -V
-```
+Môi trường:
 
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
-
-macOS:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
-
-Windows PowerShell:
-
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
-
-Linux:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+- PHP 8.4, Composer, MySQL 8.4 chạy bằng Docker (`compose.yaml`). Không cài PHP hay Composer lên máy, không đổi phiên bản PHP.
+- Lệnh PHP chạy trong container: `docker compose exec app php artisan ...` và `docker compose exec app composer ...`.
+- Không cài thêm package (kể cả Laravel Boost) khi trưởng nhóm chưa duyệt.
