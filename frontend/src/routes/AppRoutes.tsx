@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react';
 import type { ComponentType } from 'react';
 import { Route, Routes } from 'react-router';
+import { AccessLogListPage } from '../features/admin/AccessLogListPage';
+import { StaffListPage } from '../features/admin/StaffListPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { InProgressPage } from '../features/common/InProgressPage';
 import { NotFoundPage } from '../features/common/NotFoundPage';
@@ -17,7 +19,10 @@ import type { AppRoute } from './routeTable';
  *   'visits/today': TodayQueuePage,
  * Đường dẫn chưa gắn thì hiện trang "Đang phát triển".
  */
-const PAGES: Record<string, ComponentType> = {};
+const PAGES: Record<string, ComponentType> = {
+  'admin/staff': StaffListPage,
+  'admin/access-logs': AccessLogListPage,
+};
 
 // Trang xem component, chỉ có khi chạy npm run dev.
 const UiKitPage = import.meta.env.DEV

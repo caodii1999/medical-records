@@ -1,5 +1,4 @@
 import { Card, EmptyState } from '../../components/ui';
-import { PART_OWNER } from '../../routes/routeTable';
 import type { AppRoute } from '../../routes/routeTable';
 
 export function InProgressPage({ route }: { route: AppRoute }) {
@@ -9,7 +8,7 @@ export function InProgressPage({ route }: { route: AppRoute }) {
       <Card>
         <EmptyState
           title="Đang phát triển"
-          description={`Màn hình này do phần ${route.part} (${PART_OWNER[route.part]}) thực hiện.`}
+          description={`Màn hình này do phần ${route.part} thực hiện.`}
           testId="in-progress"
         />
       </Card>
