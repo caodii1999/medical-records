@@ -1,0 +1,84 @@
+.visit-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.visit-progress-ring {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+}
+
+.visit-progress-ring.is-done {
+  background: var(--color-success);
+  color: var(--color-on-primary);
+}
+
+.visit-progress-ring svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke-width: 5;
+  transform: rotate(-90deg);
+}
+
+.visit-progress-track {
+  stroke: var(--color-neutral-soft);
+}
+
+.visit-progress-value {
+  stroke: currentColor;
+  transition: stroke-dasharray 300ms ease-out;
+}
+
+.visit-progress-percent {
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.visit-progress-text {
+  display: flex;
+  flex-direction: column;
+  line-height: var(--line-height-sm);
+}
+
+.visit-progress-text span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.visit-progress-neutral .visit-progress-value {
+  stroke: var(--color-border-strong);
+}
+
+.visit-progress-primary {
+  color: var(--color-primary);
+}
+
+.visit-progress-warning {
+  color: var(--color-warning);
+}
+
+.visit-progress-success {
+  color: var(--color-success);
+}
+
+.visit-progress-muted {
+  color: var(--color-text-muted);
+}
+
+.visit-progress.is-inverse,
+.visit-progress.is-inverse .visit-progress-text span {
+  color: var(--color-on-primary);
+}
+
+.visit-progress.is-inverse .visit-progress-track {
+  stroke: rgb(255 255 255 / 30%);
+}

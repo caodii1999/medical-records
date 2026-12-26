@@ -1,0 +1,27 @@
+.select {
+  position: relative;
+  display: block;
+  color: var(--color-text);
+}
+
+.select-control {
+  padding-right: 2.5rem;
+  appearance: none;
+}
+
+.select-control.is-empty {
+  color: var(--color-text-muted);
+}
+
+.select-control option {
+  color: var(--color-text);
+}
+
+.select .icon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}

@@ -1,0 +1,115 @@
+.login-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--color-surface);
+}
+
+.login-page-brand {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.5rem, 4vw, 4rem) clamp(1.5rem, 4vw, 4rem) 0;
+  overflow: hidden;
+  background:
+    url('../../assets/backgrounds/pattern-login.svg') right bottom / cover no-repeat,
+    linear-gradient(135deg, var(--color-brand-navy-deep), var(--color-brand-navy) 45%, var(--color-primary-hover));
+  color: var(--color-on-primary);
+}
+
+.login-page-logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.login-page-logo div {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-page-logo strong {
+  font-size: var(--font-size-lg);
+}
+
+.login-page-logo span {
+  color: var(--color-brand-sky);
+  font-size: var(--font-size-sm);
+}
+
+.login-page-slogan {
+  margin: var(--space-8) 0;
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+}
+
+.login-page-features {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.login-page-features li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.login-page-feature-icon {
+  display: inline-flex;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-brand-navy);
+}
+
+.login-page-mascot {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-height: 12rem;
+}
+
+.login-page-mascot img {
+  width: min(100%, 25rem);
+  height: auto;
+  margin-bottom: -3%;
+}
+
+.login-page-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8);
+}
+
+.login-page-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 25rem;
+}
+
+.login-page-form h1 {
+  color: var(--color-brand-navy);
+  font-size: var(--font-size-h1);
+  line-height: var(--line-height-h1);
+}
+
+.login-page-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+@media (width < 768px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-page-brand {
+    display: none;
+  }
+}

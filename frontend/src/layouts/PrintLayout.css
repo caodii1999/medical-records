@@ -1,0 +1,15 @@
+.print-layout-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.print-layout-page {
+  width: 210mm;
+  max-width: 100%;
+  margin: 0 auto var(--space-8);
+  padding: 12mm 14mm;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
