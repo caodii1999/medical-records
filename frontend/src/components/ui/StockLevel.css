@@ -1,0 +1,48 @@
+.stock-level {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 9.5rem;
+}
+
+.stock-level-text {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.stock-level-detail {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.stock-level-bar {
+  overflow: hidden;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-neutral-soft);
+}
+
+.stock-level-bar span {
+  display: block;
+  min-width: 6px;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+}
+
+.stock-level-low .stock-level-label {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.stock-level-low .stock-level-bar span {
+  background: var(--color-danger);
+}
+
+.stock-level-expiring .stock-level-label {
+  color: var(--color-warning);
+  font-weight: 700;
+}

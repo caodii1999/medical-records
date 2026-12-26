@@ -1,0 +1,58 @@
+.skeleton-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-4);
+}
+
+.skeleton-row .skeleton-item + .skeleton-item {
+  border-top: 1px solid var(--color-border);
+}
+
+.skeleton-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-ticket .skeleton-item {
+  min-height: 4.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.skeleton-lead,
+.skeleton-line {
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--color-neutral-soft) 30%, var(--color-bg) 50%, var(--color-neutral-soft) 70%) fixed;
+  background-size: 200% 100%;
+  animation: skeleton-shine 1.4s linear infinite;
+}
+
+.skeleton-lead {
+  flex: 0 0 36px;
+  height: 36px;
+}
+
+.skeleton-line {
+  flex: 1;
+}
+
+.skeleton-line-long {
+  flex: 2;
+}
+
+.skeleton-line-short {
+  flex: 0 0 6rem;
+}
+
+@keyframes skeleton-shine {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}

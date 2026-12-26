@@ -1,0 +1,21 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px 2px 6px;
+  border-radius: 6px;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  line-height: var(--line-height-sm);
+  white-space: nowrap;
+}
+
+.tag-priority {
+  background: var(--color-brand-sun);
+  color: var(--color-brand-navy);
+}
+
+.tag-allergy {
+  background: var(--color-danger);
+  color: var(--color-on-primary);
+}

@@ -1,0 +1,126 @@
+.queue-ticket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.queue-ticket {
+  --stub-width: 6.625rem;
+  --notch-color: var(--color-bg);
+
+  position: relative;
+  display: flex;
+  min-height: 4.25rem;
+  border-radius: var(--radius-md);
+}
+
+.queue-ticket-stub {
+  display: flex;
+  flex: 0 0 var(--stub-width);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.queue-ticket-content {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-2) var(--space-4);
+  border-left: 1.5px dashed var(--color-button-border);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--color-surface);
+}
+
+/* Hai khía bán nguyệt ở đầu đường xé. */
+.queue-ticket::before,
+.queue-ticket::after {
+  position: absolute;
+  left: calc(var(--stub-width) - 6px);
+  z-index: 1;
+  width: 12px;
+  height: 6px;
+  background: var(--notch-color);
+  content: '';
+}
+
+.queue-ticket::before {
+  top: -1px;
+  border-radius: 0 0 12px 12px;
+}
+
+.queue-ticket::after {
+  bottom: -1px;
+  border-radius: 12px 12px 0 0;
+}
+
+.queue-ticket-next .queue-ticket-stub {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* Đang khám: cả phiếu sáng lên, cao hơn. */
+.queue-ticket-current {
+  min-height: 4.75rem;
+  box-shadow: 0 8px 20px -4px rgb(0 97 239 / 28%);
+  color: var(--color-on-primary);
+}
+
+.queue-ticket-current .queue-ticket-stub {
+  background: var(--color-primary-hover);
+  font-size: var(--font-size-xl);
+}
+
+.queue-ticket-current .queue-ticket-content {
+  border-left-color: rgb(255 255 255 / 50%);
+  background: var(--color-primary);
+}
+
+.queue-ticket-awaiting-payment .queue-ticket-stub {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+/* Hoàn tất: cuống đã xé rời khỏi phiếu. */
+.queue-ticket-completed {
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.queue-ticket-completed::before,
+.queue-ticket-completed::after {
+  content: none;
+}
+
+.queue-ticket-completed .queue-ticket-stub {
+  flex-basis: calc(var(--stub-width) - var(--space-2));
+  border-radius: var(--radius-md) 6px 6px var(--radius-md);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.queue-ticket-completed .queue-ticket-content {
+  border-left: 0;
+  border-radius: 6px var(--radius-md) var(--radius-md) 6px;
+}
+
+/* Hủy: phiếu trống, viền nét đứt, số bị gạch. */
+.queue-ticket-cancelled {
+  outline: 1px dashed var(--color-border-strong);
+  outline-offset: -1px;
+  color: var(--color-text-muted);
+}
+
+.queue-ticket-cancelled .queue-ticket-stub,
+.queue-ticket-cancelled .queue-ticket-content {
+  background: none;
+}
+
+.queue-ticket-cancelled .queue-ticket-number {
+  text-decoration: line-through;
+}

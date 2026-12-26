@@ -1,0 +1,68 @@
+/* Giá trị lấy từ Figma Variables (page 01 Design Tokens). Sửa ở Figma trước rồi mới sửa ở đây. */
+:root {
+  /* Màu cơ bản */
+  --color-primary: #0061ef;
+  --color-primary-hover: #004fc4;
+  --color-primary-soft: #e3eeff;
+  --color-on-primary: #ffffff;
+  --color-text: #16233f;
+  --color-text-muted: #5b6780;
+  --color-bg: #eef2f9;
+  --color-surface: #ffffff;
+  --color-border: #e0e6f0;
+  --color-border-strong: #8390a6;
+  --color-success: #157347;
+  --color-success-soft: #e5f5ec;
+  --color-warning: #8f5400;
+  --color-warning-soft: #fff3dc;
+  --color-danger: #c4292f;
+  --color-danger-hover: #a01f25;
+  --color-danger-soft: #fdebec;
+  --color-info: #0b6b85;
+  --color-info-soft: #e3f4f8;
+  --color-neutral-soft: #e0e5ee;
+
+  /* Màu thương hiệu */
+  --color-brand-navy: #0b1f4b;
+  --color-brand-navy-deep: #071534;
+  --color-brand-navy-soft: #17336f;
+  --color-brand-sky: #bfd9ff;
+  --color-brand-sun: #ffc83d;
+
+  /* Màu riêng của Hồ sơ, Phiếu, menu (cần bổ sung vào Figma Variables) */
+  --color-label: #3b4a68;
+  --color-button-border: #c5d0e2;
+  --color-folder: #d3e2fc;
+  --color-nav: #b9cbea;
+  --color-nav-muted: #8ca3cc;
+  --color-overlay: rgb(22 35 63 / 45%);
+
+  /* Chữ */
+  --font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-size-sm: 0.8125rem;
+  --font-size-md: 0.9375rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.625rem;
+  --font-size-h1: 2rem;
+  --line-height-sm: 1.25rem;
+  --line-height-md: 1.5rem;
+  --line-height-lg: 1.75rem;
+  --line-height-xl: 2.25rem;
+  --line-height-h1: 2.625rem;
+
+  /* Khoảng cách: bội số 4px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Bo góc, bóng */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-full: 999px;
+  --shadow-sm: 0 4px 16px -2px rgb(11 31 75 / 5%);
+  --shadow-md: 0 8px 24px rgb(22 32 46 / 18%);
+}
