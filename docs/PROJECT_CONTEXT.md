@@ -440,7 +440,7 @@ repo/                           # thư mục gốc dự án Laravel
 - **Module** (dùng làm tên thư mục con trong mỗi tầng và tên file route): `Patients`, `Appointments`, `Visits`, `VitalSigns`, `MedicalRecords`, `Prescriptions`, `Pharmacy` (kho thuốc, cấp phát), `Billing`, `Reports`, `Notifications`, `Admin`, `Auth`.
 - Giai đoạn 2 thêm module mới (`Alerts`, `Devices`, `Documents`, `Rag`...): thêm thư mục và file route mới, chỉ thêm một dòng include trong `routes/api.php`; không sửa module cũ.
 - **API JSON** có tiền tố `/api/v1/...`. Chỉ thêm endpoint/field; không đổi tên hay ý nghĩa field cũ. Định dạng response và lỗi thống nhất cho mọi endpoint (qua API Resource và `ApiExceptionRenderer`).
-- **Response lỗi** luôn có `message` (câu tiếng Việt hiển thị được cho người dùng) và `code` (mã lỗi nghiệp vụ, ví dụ `QUEUE_NUMBER_CONFLICT`, `RECORD_LOCKED`); lỗi 422 có thêm `errors` (theo từng field, đúng định dạng mặc định của Laravel). Mã lỗi nền tảng đã chốt: `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `ACCOUNT_DISABLED` (403), `NOT_FOUND` (404), `CSRF_TOKEN_MISMATCH` (419), `VALIDATION_ERROR` (422), `INVALID_CREDENTIALS` (422), `SERVER_ERROR` (500); mã do SP/trigger báo trả 409. Danh sách đầy đủ ghi trong `openapi.yaml`.
+- **Response lỗi** luôn có `message` (câu tiếng Việt hiển thị được cho người dùng) và `code` (mã lỗi nghiệp vụ, ví dụ `QUEUE_NUMBER_CONFLICT`, `RECORD_LOCKED`); lỗi 422 có thêm `errors` (theo từng field, đúng định dạng mặc định của Laravel). Mã lỗi nền tảng đã chốt: `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `ACCOUNT_DISABLED` (403), `NOT_FOUND` (404), `CSRF_TOKEN_MISMATCH` (419), `VALIDATION_ERROR` (422), `INVALID_CREDENTIALS` (422), `SERVER_ERROR` (500), `CANNOT_LOCK_SELF` (409, quản trị viên tự khóa hoặc tự đổi vai trò của mình); mã do SP/trigger báo trả 409. Danh sách đầy đủ ghi trong `openapi.yaml`.
 - **Danh mục trả về cho frontend** luôn có `code` và `name` (mục 7.7) để giao diện hiển thị nhãn từ `name` và ánh xạ màu/biểu tượng theo `code`.
 - **Tài liệu API là file OpenAPI** `docs/api/openapi.yaml`, viết song song với code. Một file dùng cho ba việc: frontend biết gọi gì, viết API test Playwright, và làm hợp đồng khi viết lại bằng Java.
 - **Xác thực bằng Laravel Sanctum**: giai đoạn 1 dùng chế độ SPA (cookie session + CSRF) cho web; giai đoạn 2 app bệnh nhân dùng API token của Sanctum, thêm bên cạnh, không sửa chức năng cũ. Model đăng nhập là `Account` (bảng `accounts`), cấu hình lại auth provider thay cho `User`. Không giới hạn số lần đăng nhập sai (bỏ ngày 2026-11-23).
@@ -657,7 +657,7 @@ repo/
 - Hai chế độ (hai Seeder riêng):
   - *Báo cáo môn DB* (`ReportSeeder`, mặc định của `migrate --seed`): 10–20 dòng mỗi bảng, bao quát đủ trường hợp ở mục 8.
   - *Demo* (`DemoSeeder`): vài trăm lượt khám trải đều vài tháng, để dashboard, biểu đồ doanh thu và report có ý nghĩa.
-- Tài khoản test cho Playwright do `TestAccountSeeder` tạo, email/mật khẩu đọc từ các biến `E2E_*` trong `.env`.
+- Tài khoản test cho Playwright do `TestAccountSeeder` tạo: `letan1@phongkham.test`, `letan2@phongkham.test`, `bacsi1@phongkham.test`, `admin@phongkham.test`; mật khẩu chung đọc từ `SEED_DEFAULT_PASSWORD`.
 - Sau khi seed, xuất ra `database/dumps/*.sql` bằng `mysqldump` để nhóm môn DB import thẳng, và để Java dùng làm dữ liệu test.
 - Dữ liệu sinh ra luôn là dữ liệu giả, tên và số điện thoại không trùng người thật có chủ đích.
 

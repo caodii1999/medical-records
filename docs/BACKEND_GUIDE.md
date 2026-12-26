@@ -242,7 +242,7 @@ Trigger chỉ cho ràng buộc toàn vẹn ổn định; không nhồi nghiệp 
 - Danh mục cố định (vai trò, quyền, trạng thái, loại sinh hiệu, ICD-10, chuyên khoa...) nằm trong `database/sql/`; Seeder chỉ sinh dữ liệu nghiệp vụ giả.
 - `ReportSeeder` (mặc định của `migrate --seed`): 10–20 dòng mỗi bảng, bao quát: bệnh nhân mới/cũ, có/không dị ứng, hồ sơ nghi trùng, lượt khám có/không ưu tiên, lượt khám ở cả 4 trạng thái và lượt khám hủy, bệnh án đã khóa/chưa khóa/có bổ sung, đơn nhiều thuốc, thuốc nhiều lô hạn khác nhau, lô sắp hết hạn, thuốc dưới tồn tối thiểu, hóa đơn chưa/đã thanh toán, tái khám, lịch hẹn không đến.
 - `DemoSeeder`: vài trăm lượt khám trải đều vài tháng cho dashboard và report.
-- **Tài khoản test cho Playwright**: `TestAccountSeeder` tạo tài khoản các vai trò `RECEPTIONIST`, `RECEPTIONIST_2`, `DOCTOR`, `ADMIN`; email/mật khẩu đọc từ biến môi trường `E2E_<ROLE>_EMAIL`, `E2E_<ROLE>_PASSWORD`.
+- **Tài khoản test cho Playwright**: `TestAccountSeeder` tạo `letan1@phongkham.test`, `letan2@phongkham.test`, `bacsi1@phongkham.test`, `admin@phongkham.test`; mật khẩu chung đọc từ `SEED_DEFAULT_PASSWORD`.
 - Xuất `database/dumps/*.sql` bằng `mysqldump` cho người chỉ cần import qua phpMyAdmin.
 - Luôn là dữ liệu giả. ICD-10 và tên thuốc có thể lấy theo danh mục thật (ghi nguồn).
 

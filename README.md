@@ -35,12 +35,15 @@ docker compose build
 docker compose run --rm app composer install
 docker compose run --rm app php artisan key:generate
 docker compose up -d
+docker compose exec app php artisan migrate --seed
 ```
 
 | Địa chỉ | Dịch vụ |
 |---|---|
 | http://127.0.0.1:8000 | Ứng dụng |
 | http://127.0.0.1:8081 | phpMyAdmin (tài khoản `DB_USERNAME` / `DB_PASSWORD`) |
+
+Tài khoản thử (dữ liệu giả): `letan1@phongkham.test`, `letan2@phongkham.test`, `bacsi1@phongkham.test`, `admin@phongkham.test`. Mật khẩu chung là `SEED_DEFAULT_PASSWORD` trong `.env.example`.
 
 ## Lệnh thường dùng
 

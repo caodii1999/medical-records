@@ -1,0 +1,342 @@
+# docs/api/openapi.yaml
+# Hợp đồng API giai đoạn 1. Viết song song với code; frontend, Playwright và backend cùng dựa vào file này.
+# Quy tắc: chỉ THÊM endpoint/field, không đổi tên hay ý nghĩa field cũ.
+openapi: 3.1.0
+info:
+  title: Hệ thống Quản lý Bệnh án API
+  version: 1.0.0
+  description: |
+    API JSON của backend (Laravel 13). Tiền tố /api/v1.
+
+    Xác thực: Laravel Sanctum chế độ SPA (cookie phiên + CSRF).
+    1. GET /sanctum/csrf-cookie để nhận cookie XSRF-TOKEN.
+    2. Mọi request ghi (POST/PUT/PATCH/DELETE) gửi header X-XSRF-TOKEN = giá trị cookie đã decodeURIComponent.
+    3. Gửi Referer (hoặc Origin) thuộc SANCTUM_STATEFUL_DOMAINS để được coi là request từ SPA.
+
+    Thời gian trả về theo giờ Việt Nam, định dạng "yyyy-MM-dd HH:mm:ss".
+    Danh mục luôn có `code` và `name`.
+    Một đối tượng được trả thẳng, không bọc trong `data`; danh sách phân trang có `data` và `meta`.
+
+    Mã lỗi (`code`) giai đoạn 1 (đã chốt 2026-11-23):
+    | HTTP | code | Khi nào |
+    |---|---|---|
+    | 401 | UNAUTHENTICATED | Chưa đăng nhập / hết phiên |
+    | 403 | FORBIDDEN | Không có quyền |
+    | 403 | ACCOUNT_DISABLED | Tài khoản bị khóa |
+    | 404 | NOT_FOUND | Không tìm thấy |
+    | 409 | CANNOT_LOCK_SELF | Quản trị viên tự khóa tài khoản hoặc tự đổi vai trò của mình |
+    | 409 | <MÃ do SP/trigger SIGNAL> | Xung đột nghiệp vụ (QUEUE_NUMBER_CONFLICT, RECORD_LOCKED...) |
+    | 419 | CSRF_TOKEN_MISMATCH | Thiếu/sai CSRF token |
+    | 422 | VALIDATION_ERROR | Dữ liệu nhập không hợp lệ (có `errors`) |
+    | 422 | INVALID_CREDENTIALS | Sai email hoặc mật khẩu (có `errors.email`) |
+    | 500 | SERVER_ERROR | Lỗi hệ thống (không lộ chi tiết) |
+servers:
+  - url: http://127.0.0.1:8000
+    description: Máy dev (php artisan serve)
+tags:
+  - name: Auth
+  - name: Admin
+paths:
+  /sanctum/csrf-cookie:
+    get:
+      tags: [Auth]
+      summary: Lấy cookie XSRF-TOKEN
+      security: []
+      responses:
+        '204':
+          description: Đã đặt cookie XSRF-TOKEN và cookie phiên
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Đăng nhập
+      description: Ghi nhật ký `auth.login` hoặc `auth.login_failed`.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Đăng nhập thành công
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthUser' }
+        '403': { $ref: '#/components/responses/Error' }
+        '419': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Đăng xuất (hủy phiên)
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      responses:
+        '204': { description: Đã đăng xuất }
+        '401': { $ref: '#/components/responses/Error' }
+        '419': { $ref: '#/components/responses/Error' }
+  /api/v1/auth/me:
+    get:
+      tags: [Auth]
+      summary: Người đang đăng nhập, vai trò và mã quyền (frontend sinh menu/route)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthUser' }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/v1/staff:
+    get:
+      tags: [Admin]
+      summary: Danh sách nhân viên
+      description: 'Quyền cần: `staff.manage`'
+      parameters:
+        - { name: keyword, in: query, schema: { type: string, maxLength: 100 }, description: 'Tìm theo họ tên, email, số điện thoại' }
+        - { name: role, in: query, schema: { type: string }, description: 'Mã vai trò, ví dụ doctor' }
+        - { name: specialty, in: query, schema: { type: string }, description: 'Mã chuyên khoa, ví dụ pediatrics' }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedMeta'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Staff' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    post:
+      tags: [Admin]
+      summary: Thêm nhân viên kèm tài khoản đăng nhập
+      description: 'Quyền cần: `staff.manage`. Ghi nhật ký `staff.create`.'
+      parameters:
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateStaffRequest' }
+      responses:
+        '201':
+          description: Đã thêm
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Staff' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '419': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/staff/{id}:
+    put:
+      tags: [Admin]
+      summary: Sửa nhân viên, đổi vai trò, cấp lại mật khẩu, khóa hoặc mở khóa
+      description: |
+        Quyền cần: `staff.manage`. Ghi nhật ký `staff.update`.
+        Không có xóa nhân viên: nghỉ việc thì gửi `is_active: false`, phiên đang mở của người đó hết hiệu lực ngay.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - $ref: '#/components/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateStaffRequest' }
+      responses:
+        '200':
+          description: Đã lưu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Staff' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '419': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/access-logs:
+    get:
+      tags: [Admin]
+      summary: Nhật ký truy cập (mới nhất trước)
+      description: 'Quyền cần: `staff.manage`'
+      parameters:
+        - { name: action, in: query, schema: { type: string }, description: 'auth.login, auth.login_failed, auth.logout, staff.create, staff.update' }
+        - { name: account_id, in: query, schema: { type: integer } }
+        - { name: from, in: query, schema: { type: string, format: date }, description: yyyy-MM-dd }
+        - { name: to, in: query, schema: { type: string, format: date }, description: yyyy-MM-dd }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedMeta'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/AccessLog' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+components:
+  securitySchemes:
+    sanctumSession:
+      type: apiKey
+      in: cookie
+      name: quan-ly-benh-an-session
+      description: Cookie phiên Laravel (tên sinh từ APP_NAME) kèm cookie XSRF-TOKEN
+  parameters:
+    XsrfToken:
+      name: X-XSRF-TOKEN
+      in: header
+      required: true
+      schema: { type: string }
+      description: Giá trị cookie XSRF-TOKEN (đã decodeURIComponent)
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PerPage:
+      name: per_page
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+  responses:
+    Error:
+      description: Lỗi chuẩn
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidationError:
+      description: Dữ liệu không hợp lệ
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ValidationError' }
+  schemas:
+    CatalogItem:
+      type: object
+      required: [code, name]
+      properties:
+        code: { type: string, example: doctor }
+        name: { type: string, example: Bác sĩ }
+    Error:
+      type: object
+      required: [message, code]
+      properties:
+        message: { type: string, description: Câu tiếng Việt hiển thị được cho người dùng }
+        code: { type: string, description: Mã lỗi UPPER_SNAKE_CASE }
+    ValidationError:
+      allOf:
+        - $ref: '#/components/schemas/Error'
+        - type: object
+          required: [errors]
+          properties:
+            errors:
+              type: object
+              additionalProperties:
+                type: array
+                items: { type: string }
+    PaginatedMeta:
+      type: object
+      required: [meta]
+      properties:
+        meta:
+          type: object
+          required: [current_page, last_page, per_page, total]
+          properties:
+            current_page: { type: integer }
+            last_page: { type: integer }
+            per_page: { type: integer }
+            total: { type: integer }
+            from: { type: [integer, 'null'] }
+            to: { type: [integer, 'null'] }
+        links:
+          type: object
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 191 }
+        password: { type: string, maxLength: 255 }
+    AuthUser:
+      type: object
+      required: [full_name, email, roles, permissions]
+      properties:
+        full_name: { type: string }
+        email: { type: string }
+        roles:
+          type: array
+          items: { $ref: '#/components/schemas/CatalogItem' }
+        permissions:
+          type: array
+          description: Mã quyền `<đối tượng>.<hành động>`, ví dụ visit.manage
+          items: { type: string }
+    Staff:
+      type: object
+      required: [id, full_name, phone, email, is_active, specialty, roles]
+      properties:
+        id: { type: integer }
+        full_name: { type: string }
+        phone: { type: [string, 'null'] }
+        email: { type: [string, 'null'] }
+        is_active: { type: boolean }
+        specialty:
+          oneOf:
+            - $ref: '#/components/schemas/CatalogItem'
+            - type: 'null'
+        roles:
+          type: array
+          items: { $ref: '#/components/schemas/CatalogItem' }
+    CreateStaffRequest:
+      type: object
+      required: [full_name, email, password, role]
+      properties:
+        full_name: { type: string, maxLength: 150 }
+        phone: { type: [string, 'null'], maxLength: 20 }
+        email: { type: string, format: email, maxLength: 191 }
+        role: { type: string, description: Mã vai trò, example: doctor }
+        specialty: { type: [string, 'null'], description: 'Mã chuyên khoa: bắt buộc với bác sĩ, vai trò khác thì để trống' }
+        password: { type: string, minLength: 8, maxLength: 72 }
+    UpdateStaffRequest:
+      type: object
+      required: [full_name, email, role, is_active]
+      properties:
+        full_name: { type: string, maxLength: 150 }
+        phone: { type: [string, 'null'], maxLength: 20 }
+        email: { type: string, format: email, maxLength: 191 }
+        role: { type: string, description: Mã vai trò, example: doctor }
+        specialty: { type: [string, 'null'], description: 'Mã chuyên khoa: bắt buộc với bác sĩ, vai trò khác thì để trống' }
+        password: { type: [string, 'null'], minLength: 8, maxLength: 72, description: Bỏ trống thì giữ mật khẩu cũ }
+        is_active: { type: boolean }
+    AccessLog:
+      type: object
+      required: [id, action, entity_type, entity_id, detail, ip_address, created_at, account]
+      properties:
+        id: { type: integer }
+        action: { type: string, example: auth.login }
+        entity_type: { type: [string, 'null'], example: accounts }
+        entity_id: { type: [integer, 'null'] }
+        detail: { type: [string, 'null'] }
+        ip_address: { type: [string, 'null'] }
+        created_at: { type: string, example: '2026-11-21 08:05:00' }
+        account:
+          type: [object, 'null']
+          properties:
+            id: { type: integer }
+            email: { type: string }
+security:
+  - sanctumSession: []
