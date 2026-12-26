@@ -201,7 +201,7 @@ Module dùng tên chữ thường `kebab-case`: `patients`, `appointments`, `vis
 | Biến | Ý nghĩa |
 |---|---|
 | `E2E_BASE_URL` | Địa chỉ ứng dụng, mặc định `http://127.0.0.1:8000` |
-| `E2E_<ROLE>_EMAIL`, `E2E_<ROLE>_PASSWORD` | Tài khoản test do seeder tạo; ROLE: `RECEPTIONIST`, `RECEPTIONIST_2` (test đồng thời), `DOCTOR`, `ADMIN`. Giá trị khớp `.env` của Laravel |
+| `SEED_DEFAULT_PASSWORD` | Mật khẩu chung của tài khoản test do seeder tạo (`letan1@phongkham.test`, `letan2@phongkham.test`, `bacsi1@phongkham.test`, `admin@phongkham.test`), khớp giá trị Laravel dùng |
 | `PW_CHANNEL` | Tùy chọn: `chrome` để dùng Chrome đã cài trên máy |
 
 ### 6.2 Cấu hình (tóm tắt `playwright.config.ts`)

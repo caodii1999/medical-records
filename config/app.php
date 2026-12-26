@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Ho_Chi_Minh'),
 
     /*
     |--------------------------------------------------------------------------
@@ -78,7 +78,8 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    // Hệ thống chỉ có tiếng Việt: câu báo lỗi nhập liệu lấy từ lang/vi.
+    'locale' => 'vi',
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
