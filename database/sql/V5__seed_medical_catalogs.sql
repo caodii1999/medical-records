@@ -1,0 +1,127 @@
+-- database/sql/V5__seed_medical_catalogs.sql
+-- Danh mục chuyên môn: mã bệnh ICD-10, thuốc, dịch vụ khám.
+-- ICD-10: các mã hay gặp ở phòng khám Nội, Nhi, Tai Mũi Họng, Da liễu. Nguồn tên bệnh: danh mục ICD-10 do
+-- Bệnh viện Đa khoa thành phố Vinh đăng, https://dlsbvdktpv.wordpress.com/icd10/ (xem ngày 26/12/2026).
+-- Đơn giá thuốc, giá dịch vụ và mức tồn tối thiểu là số minh họa.
+
+INSERT INTO icd10_codes (code, name) VALUES
+    ('A09.0', 'Viêm dạ dày – ruột và/hoặc đại tràng do nhiễm trùng khác và/hoặc không xác định'),
+    ('A97.9', 'Bệnh sốt xuất huyết Dengue, không xác định'),
+    ('B00.9', 'Bệnh do nhiễm virus herpes [herpes simplex], không xác định'),
+    ('B01.9', 'Bệnh thủy đậu không biến chứng'),
+    ('B02.9', 'Bệnh zona không biến chứng'),
+    ('B08.4', 'Viêm họng có mụn nước do virus đường ruột có phát ban'),
+    ('B35.0', 'Bệnh nấm ở cằm và/hoặc nấm da đầu [chốc đầu]'),
+    ('B35.3', 'Bệnh nấm da chân'),
+    ('B35.4', 'Bệnh nấm da thân'),
+    ('B36.0', 'Bệnh lang ben'),
+    ('B37.0', 'Bệnh viêm miệng do nhiễm nấm candida'),
+    ('B86', 'Bệnh ghẻ'),
+    ('D50.9', 'Thiếu máu thiếu sắt, không xác định'),
+    ('E03.9', 'Suy tuyến giáp, không xác định'),
+    ('E05.9', 'Nhiễm độc tuyến giáp [cường giáp], không xác định'),
+    ('E11.9', 'Bệnh đái tháo đường típ 2, không kèm biến chứng'),
+    ('E66.9', 'Bệnh béo phì, không xác định'),
+    ('E78.5', 'Tăng lipid máu, không xác định'),
+    ('G43.9', 'Bệnh đau nửa đầu [migraine], không xác định'),
+    ('G47.0', 'Rối loạn vào giấc và/hoặc rối loạn duy trì giấc ngủ [chứng mất ngủ]'),
+    ('H10.9', 'Viêm kết mạc, không xác định'),
+    ('H60.9', 'Viêm tai ngoài, không xác định'),
+    ('H61.2', 'Nút ráy tai'),
+    ('H65.9', 'Viêm tai giữa không có mủ, không xác định'),
+    ('H66.9', 'Viêm tai giữa, không xác định'),
+    ('H81.1', 'Chóng mặt kịch phát lành tính'),
+    ('I10', 'Bệnh tăng huyết áp vô căn (nguyên phát)'),
+    ('I20.9', 'Cơn đau thắt ngực, không xác định'),
+    ('I25.9', 'Bệnh tim thiếu máu cục bộ mạn tính, không xác định'),
+    ('I50.9', 'Suy tim, không xác định'),
+    ('J00', 'Viêm mũi họng cấp tính [cảm thường]'),
+    ('J01.9', 'Viêm xoang cấp tính, không xác định'),
+    ('J02.9', 'Viêm họng cấp tính, không xác định'),
+    ('J03.9', 'Viêm amydan cấp tính, không xác định'),
+    ('J04.0', 'Viêm thanh quản cấp tính'),
+    ('J06.9', 'Nhiễm trùng đường hô hấp trên cấp tính, không xác định'),
+    ('J11.1', 'Cúm có biểu hiện hô hấp khác, không xác định được virus'),
+    ('J18.9', 'Viêm phổi, không xác định'),
+    ('J20.9', 'Viêm phế quản cấp tính, không xác định'),
+    ('J21.9', 'Viêm tiểu phế quản cấp tính, không xác định'),
+    ('J30.4', 'Viêm mũi dị ứng, không xác định'),
+    ('J31.0', 'Viêm mũi mạn tính'),
+    ('J32.9', 'Viêm xoang mạn tính, không xác định'),
+    ('J35.0', 'Viêm amydan mạn tính'),
+    ('J44.9', 'Bệnh phổi tắc nghẽn mạn tính, không xác định'),
+    ('J45.9', 'Hen phế quản [hen suyễn] [hen], không xác định'),
+    ('K12.0', 'Loét miệng tái phát'),
+    ('K21.9', 'Bệnh trào ngược dạ dày – thực quản không kèm viêm thực quản'),
+    ('K25.9', 'Loét dạ dày, không xác định mạn tính hoặc cấp tính, không xuất huyết hoặc thủng'),
+    ('K29.7', 'Viêm dạ dày, không xác định'),
+    ('K30', 'Rối loạn tiêu hóa chức năng [không do loét]'),
+    ('K59.0', 'Táo bón'),
+    ('L01.0', 'Bệnh chốc [bất kỳ vi sinh vật nào] [bất kỳ vị trí nào]'),
+    ('L08.9', 'Nhiễm trùng khu trú ở da và/hoặc mô dưới da, không xác định'),
+    ('L20.9', 'Viêm da cơ địa, không xác định'),
+    ('L21.9', 'Viêm da dầu, không xác định'),
+    ('L22', 'Viêm da vùng tã (bỉm) [hăm tã]'),
+    ('L23.9', 'Viêm da tiếp xúc dị ứng, nguyên nhân không xác định'),
+    ('L30.9', 'Viêm da, không xác định'),
+    ('L40.9', 'Bệnh vảy nến, không xác định'),
+    ('L50.9', 'Bệnh mày đay, không xác định'),
+    ('L63.9', 'Rụng tóc thể mảng, không xác định'),
+    ('L70.0', 'Trứng cá thể thông thường'),
+    ('L80', 'Bệnh bạch biến'),
+    ('M17.9', 'Thoái hóa khớp gối, không xác định'),
+    ('N30.9', 'Viêm bàng quang, không xác định'),
+    ('N39.0', 'Nhiễm trùng đường tiết niệu, vị trí không xác định'),
+    ('R04.0', 'Chảy máu cam'),
+    ('R05', 'Ho'),
+    ('R42', 'Hoa mắt và/hoặc chóng mặt'),
+    ('R50.9', 'Sốt, không xác định'),
+    ('R51', 'Đau đầu'),
+    ('Z00.0', 'Khám sức khỏe tổng quát'),
+    ('Z00.1', 'Khám sức khỏe thường quy cho trẻ em');
+
+-- Thuốc nhiều hoạt chất: ghi cách nhau bằng dấu phẩy, để cảnh báo dị ứng tìm được từng hoạt chất.
+INSERT INTO drugs (code, name, active_ingredient, unit, unit_price, min_stock) VALUES
+    ('paracetamol_500', 'Paracetamol 500mg', 'Paracetamol', 'viên', 500, 500),
+    ('paracetamol_250_sachet', 'Paracetamol 250mg gói bột', 'Paracetamol', 'gói', 2500, 200),
+    ('ibuprofen_400', 'Ibuprofen 400mg', 'Ibuprofen', 'viên', 1200, 200),
+    ('amoxicillin_500', 'Amoxicillin 500mg', 'Amoxicillin', 'viên', 1500, 300),
+    ('amoxicillin_clavulanic_625', 'Amoxicillin + Acid clavulanic 625mg', 'Amoxicillin, Acid clavulanic', 'viên', 8000, 200),
+    ('cefuroxime_500', 'Cefuroxim 500mg', 'Cefuroxim', 'viên', 9000, 100),
+    ('cefixime_200', 'Cefixim 200mg', 'Cefixim', 'viên', 7000, 100),
+    ('azithromycin_500', 'Azithromycin 500mg', 'Azithromycin', 'viên', 12000, 60),
+    ('clarithromycin_500', 'Clarithromycin 500mg', 'Clarithromycin', 'viên', 10000, 60),
+    ('cetirizine_10', 'Cetirizin 10mg', 'Cetirizin', 'viên', 800, 200),
+    ('loratadine_10', 'Loratadin 10mg', 'Loratadin', 'viên', 900, 200),
+    ('fexofenadine_180', 'Fexofenadin 180mg', 'Fexofenadin', 'viên', 4500, 100),
+    ('methylprednisolone_16', 'Methylprednisolon 16mg', 'Methylprednisolon', 'viên', 3500, 100),
+    ('ambroxol_30', 'Ambroxol 30mg', 'Ambroxol', 'viên', 1000, 200),
+    ('acetylcysteine_200', 'Acetylcystein 200mg', 'Acetylcystein', 'gói', 2000, 200),
+    ('salbutamol_inhaler', 'Salbutamol 100mcg/liều bình xịt', 'Salbutamol', 'bình', 85000, 10),
+    ('omeprazole_20', 'Omeprazol 20mg', 'Omeprazol', 'viên', 1500, 200),
+    ('esomeprazole_40', 'Esomeprazol 40mg', 'Esomeprazol', 'viên', 6000, 100),
+    ('domperidone_10', 'Domperidon 10mg', 'Domperidon', 'viên', 900, 100),
+    ('ors_sachet', 'Oresol gói pha 200ml', 'Glucose khan, Natri clorid, Natri citrat, Kali clorid', 'gói', 2000, 100),
+    ('smectite_3g', 'Diosmectit 3g', 'Diosmectit', 'gói', 3500, 100),
+    ('amlodipine_5', 'Amlodipin 5mg', 'Amlodipin', 'viên', 1000, 300),
+    ('losartan_50', 'Losartan 50mg', 'Losartan', 'viên', 2500, 200),
+    ('atorvastatin_20', 'Atorvastatin 20mg', 'Atorvastatin', 'viên', 3000, 200),
+    ('metformin_850', 'Metformin 850mg', 'Metformin', 'viên', 1200, 300),
+    ('sodium_chloride_nasal', 'Natri clorid 0,9% xịt mũi 70ml', 'Natri clorid', 'chai', 30000, 30),
+    ('ciprofloxacin_ear', 'Ciprofloxacin 0,3% nhỏ tai 5ml', 'Ciprofloxacin', 'lọ', 25000, 20),
+    ('hydrocortisone_cream', 'Hydrocortison 1% kem bôi 15g', 'Hydrocortison', 'tuýp', 28000, 20),
+    ('clotrimazole_cream', 'Clotrimazol 1% kem bôi 15g', 'Clotrimazol', 'tuýp', 20000, 20),
+    ('permethrin_cream', 'Permethrin 5% kem bôi 30g', 'Permethrin', 'tuýp', 65000, 10);
+
+INSERT INTO services (specialty_id, code, name, price)
+SELECT s.id, 'exam_internal_medicine', 'Khám Nội', 150000 FROM specialties s WHERE s.code = 'internal_medicine'
+UNION ALL
+SELECT s.id, 'exam_pediatrics', 'Khám Nhi', 150000 FROM specialties s WHERE s.code = 'pediatrics'
+UNION ALL
+SELECT s.id, 'exam_ent', 'Khám Tai Mũi Họng', 180000 FROM specialties s WHERE s.code = 'ent'
+UNION ALL
+SELECT s.id, 'exam_dermatology', 'Khám Da liễu', 180000 FROM specialties s WHERE s.code = 'dermatology';
+
+INSERT INTO services (code, name, price) VALUES
+    ('exam_general_checkup', 'Khám sức khỏe tổng quát', 300000),
+    ('exam_follow_up', 'Tái khám', 80000);
