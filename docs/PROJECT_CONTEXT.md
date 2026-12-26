@@ -579,10 +579,12 @@ e2e/
 - Giá trị phân loại dùng bảng danh mục (mục 7.3), không dùng ENUM. **Mọi bảng danh mục có `code`** (định danh ổn định, tiếng Anh `snake_case`, `UNIQUE`, code và SP dùng cột này), **`name`** (tên tiếng Việt hiển thị) và `sort_order` (thứ tự hiển thị). Không viết điều kiện theo `name` hay theo `id` của danh mục.
 - Không xóa cứng dữ liệu y tế; dùng cờ trạng thái hoặc `deleted_at`.
 
-### 7.8 Thực thể dự kiến
+### 7.8 Thực thể
+Chi tiết cột: `docs/erd/schema.dbml` (khớp `database/sql/`).
+
 **Giai đoạn 1**
-- Đã tạo (nền tảng, `V1`–`V3`): `accounts`, `roles`, `permissions`, `role_permissions`, `account_roles`, `specialties`, `staff`, `access_logs`; danh mục `priority_types`, `notification_types`, `appointment_statuses`, `visit_types`, `visit_statuses`, `vital_sign_types` (có `unit`), `vital_sign_sources`, `payment_methods`.
-- Còn lại (trưởng nhóm tạo ở task NT-04 của sheet, trước khi các thành viên bắt đầu):
+- Tài khoản, tổ chức, danh mục (`V1`, `V2`): `accounts`, `roles`, `permissions`, `role_permissions`, `account_roles`, `specialties`, `staff`, `access_logs`; danh mục `priority_types`, `notification_types`, `appointment_statuses`, `visit_types`, `visit_statuses`, `vital_sign_types` (có `unit`), `vital_sign_sources`, `payment_methods`.
+- Nghiệp vụ (`V4__clinical_tables.sql`):
   - Bệnh nhân: `patients` (`patient_code` duy nhất, CCCD duy nhất nếu có, `account_id` cho phép NULL), `patient_medical_histories` (tiền sử), `patient_allergies` (dị ứng, liên kết thuốc hoặc hoạt chất)
   - Thông báo: `notifications` (người nhận, loại, tiêu đề, nội dung, liên kết tới đối tượng `entity_type` + `entity_id`, đã đọc chưa)
   - Lịch hẹn: `appointments` (đặt trước và hẹn tái khám; check-in tạo lượt khám)
@@ -601,7 +603,15 @@ e2e/
 - Cảnh báo hiển thị trên web: thêm loại vào `notification_types` và ghi vào `notifications` đã có.
 - Bệnh nhân đăng nhập app: điền `patients.account_id` đã có sẵn.
 
-Danh sách trên là bản nháp, chốt lại khi làm ERD. Khi cập nhật, sửa luôn mục này.
+**Quy ước dữ liệu của các bảng nghiệp vụ** (chốt 2026-12-26):
+- `stock_movements.quantity` dương là phiếu nhập, âm là phiếu xuất; tồn của lô (`drug_batches.quantity_on_hand`) bằng tổng các phiếu, chỉ trigger được cập nhật.
+- `invoices.paid_at` NULL là chưa thanh toán; `prescriptions.dispensed_at` NULL là chưa cấp phát; `notifications.read_at` NULL là chưa đọc.
+- Dịch vụ khám chọn lúc lập hóa đơn. `invoice_items` chép lại tên và đơn giá tại thời điểm lập, nên đổi bảng giá không làm đổi hóa đơn cũ.
+- `patients.gender` nhận `male`, `female`, `other` (ràng buộc `CHECK`, không có bảng danh mục).
+- `patients.patient_code` sinh từ `id`, điền ngay sau khi thêm bệnh nhân, trong cùng transaction.
+- Tiền là số đồng nguyên, `DECIMAL(12,0)`. Cột `*_by` trỏ tới `accounts`; `doctor_id` trỏ tới `staff`.
+
+Khi thêm hoặc sửa bảng, cập nhật luôn mục này và `docs/erd/schema.dbml`.
 
 ### 7.9 Quản lý code trên GitHub
 - Một repo chung cho cả code, SQL và tài liệu:

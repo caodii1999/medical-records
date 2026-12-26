@@ -1,0 +1,492 @@
+// docs/erd/schema.dbml: ERD dạng mã, mở bằng https://dbdiagram.io. Nguồn chính là database/sql/.
+// Không gồm bảng hệ thống của Laravel (cache, jobs, migrations...).
+
+Project medical_records {
+  database_type: 'MySQL'
+}
+
+TableGroup tai_khoan_phan_quyen {
+  accounts
+  roles
+  permissions
+  role_permissions
+  account_roles
+  access_logs
+}
+
+TableGroup to_chuc {
+  specialties
+  staff
+  services
+}
+
+TableGroup benh_nhan {
+  patients
+  patient_medical_histories
+  patient_allergies
+}
+
+TableGroup tiep_nhan {
+  appointments
+  visits
+}
+
+TableGroup kham_benh {
+  vital_signs
+  medical_records
+  record_addenda
+  record_diagnoses
+  icd10_codes
+  prescriptions
+  prescription_items
+}
+
+TableGroup thuoc_kho {
+  drugs
+  drug_batches
+  stock_movements
+}
+
+TableGroup thu_phi {
+  invoices
+  invoice_items
+}
+
+TableGroup thong_bao {
+  notifications
+}
+
+TableGroup danh_muc {
+  priority_types
+  notification_types
+  appointment_statuses
+  visit_types
+  visit_statuses
+  vital_sign_types
+  vital_sign_sources
+  payment_methods
+}
+
+Table accounts {
+  id bigint [pk, increment]
+  email varchar(191) [not null, unique]
+  password varchar(255) [not null]
+  is_active boolean [not null]
+  last_login_at datetime
+  remember_token varchar(100)
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  deleted_at datetime
+}
+
+Table roles {
+  id bigint [pk, increment]
+  code varchar(50) [not null, unique]
+  name varchar(100) [not null]
+  description varchar(255)
+  sort_order int [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table permissions {
+  id bigint [pk, increment]
+  code varchar(100) [not null, unique]
+  name varchar(150) [not null]
+  description varchar(255)
+  sort_order int [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table role_permissions {
+  role_id bigint [not null, ref: > roles.id]
+  permission_id bigint [not null, ref: > permissions.id]
+  created_at datetime [not null]
+  indexes {
+    (role_id, permission_id) [pk]
+  }
+}
+
+Table account_roles {
+  account_id bigint [not null, ref: > accounts.id]
+  role_id bigint [not null, ref: > roles.id]
+  created_at datetime [not null]
+  indexes {
+    (account_id, role_id) [pk]
+  }
+}
+
+Table access_logs {
+  id bigint [pk, increment]
+  account_id bigint [ref: > accounts.id]
+  action varchar(100) [not null]
+  entity_type varchar(100)
+  entity_id bigint
+  detail text
+  ip_address varchar(45)
+  created_at datetime [not null]
+  indexes {
+    (account_id, created_at)
+    (action, created_at)
+    (entity_type, entity_id)
+  }
+}
+
+Table specialties {
+  id bigint [pk, increment]
+  code varchar(50) [not null, unique]
+  name varchar(100) [not null]
+  description varchar(255)
+  is_active boolean [not null]
+  sort_order int [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table staff {
+  id bigint [pk, increment]
+  account_id bigint [unique, ref: - accounts.id]
+  full_name varchar(150) [not null]
+  phone varchar(20)
+  specialty_id bigint [ref: > specialties.id]
+  is_active boolean [not null]
+  created_by bigint [ref: > accounts.id]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  deleted_at datetime
+}
+
+Table services {
+  id bigint [pk, increment]
+  specialty_id bigint [ref: > specialties.id]
+  code varchar(50) [not null, unique]
+  name varchar(150) [not null]
+  price decimal(12,0) [not null]
+  is_active boolean [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table patients {
+  id bigint [pk, increment]
+  patient_code varchar(20) [unique]
+  account_id bigint [unique, ref: - accounts.id]
+  full_name varchar(150) [not null]
+  date_of_birth date [not null]
+  gender varchar(10) [not null]
+  citizen_id varchar(12) [unique]
+  phone varchar(20)
+  address varchar(255)
+  created_by bigint [ref: > accounts.id]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  deleted_at datetime
+  indexes {
+    (full_name, date_of_birth, phone)
+  }
+}
+
+Table patient_medical_histories {
+  id bigint [pk, increment]
+  patient_id bigint [not null, ref: > patients.id]
+  condition_name varchar(255) [not null]
+  note varchar(500)
+  created_by bigint [ref: > accounts.id]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  deleted_at datetime
+}
+
+Table patient_allergies {
+  id bigint [pk, increment]
+  patient_id bigint [not null, ref: > patients.id]
+  drug_id bigint [ref: > drugs.id]
+  active_ingredient varchar(255)
+  reaction varchar(255)
+  created_by bigint [ref: > accounts.id]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  deleted_at datetime
+}
+
+Table appointments {
+  id bigint [pk, increment]
+  patient_id bigint [not null, ref: > patients.id]
+  doctor_id bigint [not null, ref: > staff.id]
+  appointment_status_id bigint [not null, ref: > appointment_statuses.id]
+  scheduled_at datetime [not null]
+  is_follow_up boolean [not null]
+  reason varchar(255)
+  created_by bigint [ref: > accounts.id]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  indexes {
+    (doctor_id, scheduled_at)
+  }
+}
+
+Table visits {
+  id bigint [pk, increment]
+  patient_id bigint [not null, ref: > patients.id]
+  doctor_id bigint [not null, ref: > staff.id]
+  specialty_id bigint [not null, ref: > specialties.id]
+  visit_type_id bigint [not null, ref: > visit_types.id]
+  visit_status_id bigint [not null, ref: > visit_statuses.id]
+  priority_type_id bigint [ref: > priority_types.id]
+  appointment_id bigint [unique, ref: - appointments.id]
+  visit_date date [not null]
+  queue_number int [not null]
+  reason varchar(255)
+  called_at datetime
+  created_by bigint [ref: > accounts.id]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  indexes {
+    (visit_date, visit_status_id)
+    (patient_id, visit_date)
+    (doctor_id, visit_date, queue_number) [unique]
+  }
+}
+
+Table vital_signs {
+  id bigint [pk, increment]
+  patient_id bigint [not null, ref: > patients.id]
+  visit_id bigint [ref: > visits.id]
+  vital_sign_type_id bigint [not null, ref: > vital_sign_types.id]
+  vital_sign_source_id bigint [not null, ref: > vital_sign_sources.id]
+  value decimal(6,2) [not null]
+  measured_at datetime [not null]
+  created_by bigint [ref: > accounts.id]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  indexes {
+    (patient_id, vital_sign_type_id, measured_at)
+  }
+}
+
+Table medical_records {
+  id bigint [pk, increment]
+  visit_id bigint [not null, unique, ref: - visits.id]
+  symptoms text
+  examination text
+  treatment_plan text
+  is_locked boolean [not null]
+  locked_at datetime
+  locked_by bigint [ref: > accounts.id]
+  created_by bigint [ref: > accounts.id]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table record_addenda {
+  id bigint [pk, increment]
+  medical_record_id bigint [not null, ref: > medical_records.id]
+  content text [not null]
+  created_by bigint [not null, ref: > accounts.id]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table record_diagnoses {
+  id bigint [pk, increment]
+  medical_record_id bigint [not null, ref: > medical_records.id]
+  icd10_code_id bigint [not null, ref: > icd10_codes.id]
+  is_primary boolean [not null]
+  note varchar(255)
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  indexes {
+    (medical_record_id, icd10_code_id) [unique]
+  }
+}
+
+Table icd10_codes {
+  id bigint [pk, increment]
+  code varchar(10) [not null, unique]
+  name varchar(255) [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table prescriptions {
+  id bigint [pk, increment]
+  medical_record_id bigint [not null, unique, ref: - medical_records.id]
+  note varchar(500)
+  dispensed_at datetime
+  dispensed_by bigint [ref: > accounts.id]
+  created_by bigint [ref: > accounts.id]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table prescription_items {
+  id bigint [pk, increment]
+  prescription_id bigint [not null, ref: > prescriptions.id]
+  drug_id bigint [not null, ref: > drugs.id]
+  quantity int [not null]
+  dosage varchar(255) [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  indexes {
+    (prescription_id, drug_id) [unique]
+  }
+}
+
+Table drugs {
+  id bigint [pk, increment]
+  code varchar(50) [not null, unique]
+  name varchar(255) [not null]
+  active_ingredient varchar(255) [not null]
+  unit varchar(20) [not null]
+  unit_price decimal(12,0) [not null]
+  min_stock int [not null]
+  is_active boolean [not null]
+  created_by bigint [ref: > accounts.id]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table drug_batches {
+  id bigint [pk, increment]
+  drug_id bigint [not null, ref: > drugs.id]
+  batch_number varchar(50) [not null]
+  expiry_date date [not null]
+  quantity_on_hand int [not null]
+  created_by bigint [ref: > accounts.id]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  indexes {
+    (drug_id, expiry_date)
+    (drug_id, batch_number) [unique]
+  }
+}
+
+Table stock_movements {
+  id bigint [pk, increment]
+  drug_batch_id bigint [not null, ref: > drug_batches.id]
+  prescription_item_id bigint [ref: > prescription_items.id]
+  quantity int [not null]
+  note varchar(255)
+  created_by bigint [ref: > accounts.id]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  indexes {
+    (drug_batch_id, created_at)
+  }
+}
+
+Table invoices {
+  id bigint [pk, increment]
+  visit_id bigint [not null, unique, ref: - visits.id]
+  total_amount decimal(12,0) [not null]
+  payment_method_id bigint [ref: > payment_methods.id]
+  paid_at datetime
+  collected_by bigint [ref: > accounts.id]
+  created_by bigint [ref: > accounts.id]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table invoice_items {
+  id bigint [pk, increment]
+  invoice_id bigint [not null, ref: > invoices.id]
+  service_id bigint [ref: > services.id]
+  prescription_item_id bigint [unique, ref: - prescription_items.id]
+  description varchar(255) [not null]
+  quantity int [not null]
+  unit_price decimal(12,0) [not null]
+  amount decimal(12,0)
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table notifications {
+  id bigint [pk, increment]
+  account_id bigint [not null, ref: > accounts.id]
+  notification_type_id bigint [not null, ref: > notification_types.id]
+  title varchar(255) [not null]
+  content varchar(500)
+  entity_type varchar(100)
+  entity_id bigint
+  read_at datetime
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  indexes {
+    (account_id, read_at, created_at)
+    (entity_type, entity_id)
+  }
+}
+
+Table priority_types {
+  id bigint [pk, increment]
+  code varchar(50) [not null, unique]
+  name varchar(100) [not null]
+  sort_order int [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table notification_types {
+  id bigint [pk, increment]
+  code varchar(50) [not null, unique]
+  name varchar(100) [not null]
+  sort_order int [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table appointment_statuses {
+  id bigint [pk, increment]
+  code varchar(50) [not null, unique]
+  name varchar(100) [not null]
+  sort_order int [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table visit_types {
+  id bigint [pk, increment]
+  code varchar(50) [not null, unique]
+  name varchar(100) [not null]
+  sort_order int [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table visit_statuses {
+  id bigint [pk, increment]
+  code varchar(50) [not null, unique]
+  name varchar(100) [not null]
+  sort_order int [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table vital_sign_types {
+  id bigint [pk, increment]
+  code varchar(50) [not null, unique]
+  name varchar(100) [not null]
+  unit varchar(20)
+  sort_order int [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table vital_sign_sources {
+  id bigint [pk, increment]
+  code varchar(50) [not null, unique]
+  name varchar(100) [not null]
+  sort_order int [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table payment_methods {
+  id bigint [pk, increment]
+  code varchar(50) [not null, unique]
+  name varchar(100) [not null]
+  sort_order int [not null]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}

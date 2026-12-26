@@ -223,8 +223,8 @@ Giai đoạn sau chỉ **thêm** chức năng. "Không sửa" nghĩa là không 
 Trigger chỉ cho ràng buộc toàn vẹn ổn định; không nhồi nghiệp vụ dễ thay đổi. Mọi SP/trigger/function có tài liệu theo mẫu E (mục 13).
 
 ### 5.6 Thực thể giai đoạn 1
-- **Đã có** (`V1`–`V3`): `accounts`, `roles`, `permissions`, `role_permissions`, `account_roles`, `specialties`, `staff` (`account_id`, bác sĩ có `specialty_id`), `access_logs`; danh mục `priority_types`, `notification_types`, `appointment_statuses`, `visit_types`, `visit_statuses`, `vital_sign_types` (có `unit`), `vital_sign_sources`, `payment_methods`.
-- **Trưởng nhóm tạo tiếp ở nền tảng** (task NT-04, chốt cột theo ERD):
+- **Tài khoản, tổ chức, danh mục** (`V1`, `V2`): `accounts`, `roles`, `permissions`, `role_permissions`, `account_roles`, `specialties`, `staff` (`account_id`, bác sĩ có `specialty_id`), `access_logs`; danh mục `priority_types`, `notification_types`, `appointment_statuses`, `visit_types`, `visit_statuses`, `vital_sign_types` (có `unit`), `vital_sign_sources`, `payment_methods`.
+- **Nghiệp vụ** (`V4__clinical_tables.sql`; chi tiết cột ở `docs/erd/schema.dbml`). Phiếu nhập kho có `quantity` dương, phiếu xuất âm; `paid_at`, `dispensed_at`, `read_at` NULL nghĩa là chưa thanh toán, chưa cấp phát, chưa đọc:
   - Bệnh nhân: `patients` (`patient_code` UNIQUE, CCCD UNIQUE nếu có, `account_id` NULL), `patient_medical_histories`, `patient_allergies` (liên kết thuốc hoặc hoạt chất)
   - Thông báo: `notifications`
   - Lịch hẹn: `appointments` (đặt trước, hẹn tái khám; check-in tạo lượt khám)
