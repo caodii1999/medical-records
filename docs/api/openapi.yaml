@@ -137,6 +137,19 @@ paths:
         '403': { $ref: '#/components/responses/Error' }
         '419': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/staff/options:
+    get:
+      tags: [Admin]
+      summary: Vai trò và chuyên khoa để chọn trong form nhân viên
+      description: 'Quyền cần: `staff.manage`'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffOptions' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
   /api/v1/staff/{id}:
     put:
       tags: [Admin]
@@ -299,6 +312,16 @@ components:
             - $ref: '#/components/schemas/CatalogItem'
             - type: 'null'
         roles:
+          type: array
+          items: { $ref: '#/components/schemas/CatalogItem' }
+    StaffOptions:
+      type: object
+      required: [roles, specialties]
+      properties:
+        roles:
+          type: array
+          items: { $ref: '#/components/schemas/CatalogItem' }
+        specialties:
           type: array
           items: { $ref: '#/components/schemas/CatalogItem' }
     CreateStaffRequest:

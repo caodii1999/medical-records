@@ -360,7 +360,7 @@ Route và menu khai báo **một chỗ** ở `routes/routeTable.ts`, chặn theo
 { path: 'visits/new', label: 'Tạo lượt khám', permission: 'visit.manage', part: 2, group: 'Tiếp nhận' },
 { path: 'print/prescriptions/:id', label: 'In đơn thuốc', permission: ['medical_record.manage', 'pharmacy.dispense'], part: 2, layout: 'print' },
 ```
-Dòng không có `group` thì không hiện trên menu (trang chi tiết, trang in). `part` là người làm màn hình (1 trưởng nhóm, 2 designer, 3 thành viên A, 4 thành viên B; bảng `PART_OWNER`). Ẩn nút theo quyền trong màn hình dùng `usePermission('<mã>')`.
+Dòng không có `group` thì không hiện trên menu (trang chi tiết, trang in). `part` là phần phụ trách màn hình (cột "Phần" trong sheet chia việc). Ẩn nút theo quyền trong màn hình dùng `usePermission('<mã>')`.
 
 ### 8.4 Danh sách màn hình và route giai đoạn 1 (tương đối với `/app`)
 | Vai trò | Màn hình | Phần (người làm) | Quyền | Route |

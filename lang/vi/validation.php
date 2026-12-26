@@ -6,7 +6,7 @@
 
 return [
     'after' => ':Attribute phải sau :date.',
-    'after_or_equal' => ':Attribute phải từ :date trở đi.',
+    'after_or_equal' => ':Attribute không được trước :date.',
     'array' => ':Attribute phải là danh sách.',
     'before' => ':Attribute phải trước :date.',
     'before_or_equal' => ':Attribute không được sau :date.',
@@ -40,13 +40,13 @@ return [
 
     'attributes' => [
         'email' => 'email',
-        'from' => 'từ ngày',
+        'from' => 'ngày bắt đầu',
         'full_name' => 'họ tên',
         'is_active' => 'trạng thái hoạt động',
         'password' => 'mật khẩu',
         'phone' => 'số điện thoại',
         'role' => 'vai trò',
         'specialty' => 'chuyên khoa',
-        'to' => 'đến ngày',
+        'to' => 'ngày kết thúc',
     ],
 ];

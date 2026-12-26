@@ -8,6 +8,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ListStaffRequest;
 use App\Http\Requests\Admin\SaveStaffRequest;
 use App\Http\Resources\Admin\StaffResource;
+use App\Http\Resources\Common\CatalogResource;
+use App\Models\Role;
+use App\Models\Specialty;
 use App\Models\Staff;
 use App\Services\Admin\StaffService;
 use Illuminate\Http\JsonResponse;
@@ -25,6 +28,15 @@ class StaffController extends Controller
         return StaffResource::collection(
             $this->staff->list($filters, (int) $request->validated('per_page', 20)),
         );
+    }
+
+    /** GET /api/v1/staff/options */
+    public function options(): JsonResponse
+    {
+        return response()->json([
+            'roles' => CatalogResource::collection(Role::query()->orderBy('sort_order')->get()),
+            'specialties' => CatalogResource::collection(Specialty::query()->where('is_active', true)->orderBy('sort_order')->get()),
+        ]);
     }
 
     /** POST /api/v1/staff */

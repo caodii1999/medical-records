@@ -1,18 +1,11 @@
-/** Người làm màn hình (cột "Phần" trong sheet chia việc). */
-export const PART_OWNER = {
-  1: 'Trưởng nhóm',
-  2: 'Designer',
-  3: 'Thành viên A',
-  4: 'Thành viên B',
-} as const;
-
 export type AppRoute = {
   /** Tương đối với /app, không có dấu / ở đầu. */
   path: string;
   label: string;
   /** Có một trong các quyền là vào được. */
   permission: string | string[];
-  part: keyof typeof PART_OWNER;
+  /** Phần phụ trách màn hình (cột "Phần" trong sheet chia việc). */
+  part: 1 | 2 | 3 | 4;
   /** Có group thì hiện trên menu. */
   group?: string;
   icon?: string;
