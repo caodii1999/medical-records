@@ -376,8 +376,8 @@ repo/
 
 - `main` luôn chạy được; nhánh `feature/...`, `fix/...`; trưởng nhóm review và merge Pull Request; chỉ merge khi CI xanh.
 - Commit `<loại>(<module>): <mô tả tiếng Việt>`, loại: `feat`, `fix`, `db`, `test`, `docs`, `refactor`, `chore`. Ví dụ `db(visits): thêm sp_create_visit cấp số thứ tự`.
-- **CI GitHub Actions** mỗi PR (rút gọn): MySQL 8.4 service container, PHP 8.4, `composer install`, `php artisan migrate --seed`; Node: `npm ci`, `npm run build`; khởi động `php artisan serve` rồi chạy Playwright. Không chạy Pint/ESLint trên CI.
-- `.gitignore`: `.env`, `vendor/`, `node_modules/`, `public/app/`, `e2e/.auth/`, `e2e/.env.e2e`, `playwright-report/`, `test-results/`.
+- **CI GitHub Actions** mỗi PR (rút gọn): cài dự án theo đúng các bước trong README (`docker compose`, dùng chung `compose.yaml` nên PHP 8.4 và MySQL 8.4 giống máy dev, `php artisan migrate --seed`); Node: `npm ci`, `npm run build`; rồi chạy Playwright trên bản build (`vite preview`). Không chạy Pint/ESLint trên CI.
+- `.gitignore`: `.env`, `vendor/`, `node_modules/`, `public/app/`, `e2e/playwright/.auth/`, `e2e/.env.e2e`, `playwright-report/`, `test-results/`.
 - **README cài đặt** từng bước: cài Docker Desktop, Node.js, Git → sao chép `.env.example` thành `.env` → `docker compose up -d --build` → `docker compose exec app composer install` → `docker compose exec app php artisan key:generate` → `docker compose exec app php artisan migrate --seed` → build frontend → cài Playwright → mở `http://127.0.0.1:8000/app`.
 - ERD dạng mã (DBML) trong `docs/erd/`, đối chiếu được với SQL.
 - Task theo dõi ở sheet "Kế hoạch chia việc môn Web" (mã `NT-xx`, `P<phần>-xx`); ghi mã task vào Pull Request.

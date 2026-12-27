@@ -1,0 +1,19 @@
+{
+  "name": "medical-records-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test --project=api --project=chromium-desktop",
+    "test:api": "playwright test --project=api",
+    "test:ui": "playwright test --project=chromium-desktop",
+    "test:mobile": "playwright test --project=mobile-android --project=mobile-ios",
+    "test:smoke": "npm test -- --grep @smoke",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}

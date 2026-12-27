@@ -534,7 +534,7 @@ Thư mục trong `features/` dùng tên module chữ thường, `kebab-case`: `p
 - **Cập nhật định kỳ** (hàng đợi khám của bác sĩ, hàng đợi hôm nay của lễ tân, chuông thông báo) dùng chung hook `usePolling`; giai đoạn 2 màn hình trực cảnh báo dùng lại hook này.
 - **In ấn** (phiếu khám, đơn thuốc, hóa đơn): trang riêng dùng `PrintLayout` và CSS `@media print`.
 - **Viết code an toàn** (quy ước code): không dùng `dangerouslySetInnerHTML` (ESLint chặn), không lưu mật khẩu/token vào `localStorage`.
-- **Hỗ trợ kiểm thử**: phần tử người dùng thao tác (nút, ô nhập, dòng trong bảng) có thuộc tính `data-testid` theo quy ước ở mục 12.4, để Playwright chọn phần tử ổn định, không phụ thuộc text hay class CSS.
+- **Hỗ trợ kiểm thử**: phần tử người dùng thao tác (nút, ô nhập, dòng trong bảng) có nhãn/tên rõ ràng (role, label) và thuộc tính `data-testid` theo quy ước ở mục 12.4, để Playwright chọn phần tử ổn định, không phụ thuộc class CSS.
 - Giao diện ưu tiên màn hình máy tính (phòng khám dùng máy tính), vẫn hiển thị được trên máy tính bảng.
 
 ### 7.6 Kiểm thử là lưới an toàn cho việc migrate
@@ -549,25 +549,36 @@ Thư mục trong `features/` dùng tên module chữ thường, `kebab-case`: `p
 **Quy ước Playwright — mô hình Page Object** (chi tiết ở `docs/TEST_GUIDE.md`)
 ```
 e2e/
-├── package.json           # Playwright tách riêng, không phụ thuộc Laravel/Java
-├── playwright.config.ts   # baseURL từ E2E_BASE_URL; project setup, api, ui; testIdAttribute: 'data-testid'
-├── .env.e2e.example       # mẫu biến môi trường test; .env.e2e thật không commit
-├── .auth/                 # phiên đăng nhập theo vai trò (sinh tự động, không commit)
-├── pages/                 # Page Object: <Tên>Page.ts — locator (data-testid) + thao tác của một màn hình
-├── apis/                  # API Object: <Tên>Api.ts — các endpoint của một module
-├── tests/
-│   ├── api/<module>/      # API test: *.spec.ts
-│   ├── ui/<module>/       # E2E trên giao diện: *.spec.ts
-│   └── flows/             # luồng đầu-cuối nhiều vai trò: visit-lifecycle.spec.ts
-├── fixtures/              # roles.ts (tài khoản test), session.ts (đăng nhập qua API), index.ts (test.extend: page object, apiAs, apiGuest)
-├── setup/                 # auth.setup.ts: đăng nhập từng vai trò qua giao diện, lưu phiên
-└── data/                  # hàm tạo dữ liệu test giả
+├── package.json            # Playwright tách riêng, không phụ thuộc mã nguồn backend
+├── playwright.config.ts
+├── .env.e2e.example        # mẫu biến môi trường; .env.e2e thật không commit
+├── playwright/.auth/       # phiên đăng nhập theo vai trò (sinh tự động, không commit)
+├── locales/vi.json         # chữ hiển thị trên giao diện mà locator và test cần dùng
+├── pages/                  # PAGE OBJECT: mỗi trang hoặc component dùng chung một class
+│   ├── BasePage.ts         # goto(), reload(), đọc bảng, đọc thông báo
+│   ├── AppHeader.ts  AppMenu.ts
+│   └── LoginPage.ts  StaffListPage.ts  AccessLogListPage.ts
+├── apis/                   # API OBJECT: mỗi module một class, trả APIResponse
+│   ├── AuthApi.ts  StaffApi.ts  AccessLogApi.ts
+├── data/accounts.ts        # tài khoản test, đường dẫn file phiên đăng nhập
+├── fixtures/               # mỗi file một mục đích
+│   ├── locale.fixture.ts   # text: chữ hiển thị theo option `language` (mặc định `vi`)
+│   ├── pages.fixture.ts    # mỗi page object một fixture
+│   ├── data.fixture.ts     # accounts, newDoctor...
+│   ├── api.fixture.ts      # apiAs, apiGuest
+│   └── index.ts            # gộp bằng mergeTests; file test chỉ import từ đây
+└── tests/                  # TEST CASE: chỉ gọi method và assert
+    ├── auth.setup.ts       # đăng nhập từng vai trò một lần, lưu phiên
+    ├── api/<module>/       # API test, ví dụ tests/api/admin/staff.spec.ts
+    ├── ui/<module>/        # E2E trên giao diện, ví dụ tests/ui/admin/staff-list.spec.ts
+    └── flows/              # luồng đầu-cuối nhiều vai trò (bước ghép)
 ```
-- **Page object để riêng, test case để riêng**: locator và thao tác chỉ nằm trong `pages/`, đường dẫn API chỉ nằm trong `apis/`; file trong `tests/` chỉ gọi page object / API object và viết assert. Page object không chứa assert.
+- **Page object để riêng, test case để riêng**: locator là `private readonly` trong page class (kế thừa `BasePage`), class chỉ công khai method thao tác và method lấy dữ liệu; đường dẫn API chỉ nằm trong `apis/`; file trong `tests/` chỉ gọi method và viết assert. Page object và API object không chứa `expect`.
 - **Chỉ đi qua API và giao diện**, không truy cập trực tiếp DB, không gọi code PHP. Nhờ vậy bộ test chạy lại nguyên vẹn với backend Java chỉ bằng cách đổi `E2E_BASE_URL`.
-- **Chọn phần tử bằng `getByTestId`** (quy ước `data-testid` mục 12.4) trong page object; `getByRole` khi phần tử có vai trò rõ ràng. Không dùng class CSS, XPath, hay text dễ đổi.
+- **Thứ tự chọn phần tử**: `getByRole` → `getByLabel` → `getByPlaceholder` → `getByText` → `getByTestId` (chỉ khi không còn cách nào khác). Không dùng class CSS, XPath, cấu trúc DOM. Chữ hiển thị lấy từ `e2e/locales/vi.json`, không viết cứng trong page object.
+- **Project**: `api`, `chromium-desktop` (1920 × 1080), `mobile-android`, `mobile-ios` (device profile). `npm test` và CI chạy `api` + `chromium-desktop`.
 - **Tên test bắt đầu bằng mã test case**: `TC-VISIT-001: <tiêu đề>`, khớp bảng test case ở `docs/test-cases/<module>.md`. Tag: `@smoke` (luồng chính, chạy nhanh), `@concurrency`.
-- **Dữ liệu test độc lập**: mỗi test tự tạo dữ liệu giả qua API (tên có hậu tố duy nhất), không phụ thuộc thứ tự chạy hay số dòng có sẵn; chỉ dùng dữ liệu seed cho danh mục và tài khoản test. Tài khoản test do seeder tạo; email/mật khẩu đọc từ `E2E_<ROLE>_EMAIL`, `E2E_<ROLE>_PASSWORD` với ROLE: `RECEPTIONIST`, `RECEPTIONIST_2` (cho test đồng thời), `DOCTOR`, `ADMIN`.
+- **Dữ liệu test độc lập**: mỗi test tự tạo dữ liệu giả qua API (tên có hậu tố duy nhất), không phụ thuộc thứ tự chạy hay số dòng có sẵn; chỉ dùng dữ liệu seed cho danh mục và tài khoản test. Tài khoản test do seeder tạo; email khai báo trong `data/accounts.ts`, mật khẩu chung đọc từ `SEED_DEFAULT_PASSWORD` trong `e2e/.env.e2e`. Vai trò: `RECEPTIONIST`, `RECEPTIONIST_2` (cho test đồng thời), `DOCTOR`, `ADMIN`.
 - **Kiểm tra API** theo mã HTTP, các field chính, và `code` của response lỗi (mục 7.4), không so khớp nguyên văn `message`.
 - Cấu hình: `trace: 'on-first-retry'`, `screenshot: 'only-on-failure'`, reporter `html` + `junit` (CI lưu làm artifact; ảnh báo cáo HTML đưa vào `docs/evidence/web/`). Chạy toàn bộ trên CSDL vừa `migrate:fresh --seed`.
 
@@ -645,13 +656,13 @@ repo/
 - Thành viên không biết code chỉ sửa trong `docs/` và `design/`; có thể sửa trực tiếp trên giao diện web GitHub rồi mở Pull Request.
 - File `.env` (mật khẩu DB, API key) không commit; commit `.env.example` để mọi người tự sao chép.
 - **README cài đặt** viết cho người không biết code, từng bước: cài Docker Desktop, Node.js, Git → sao chép `.env.example` thành `.env` → `docker compose up -d --build` → `docker compose exec app composer install` → `docker compose exec app php artisan key:generate` → `docker compose exec app php artisan migrate --seed` → build frontend → cài Playwright → mở `http://127.0.0.1:8000/app`. Thành viên chỉ cần xem giao diện để chụp màn hình/kiểm thử thủ công thì làm theo đúng các bước này, không cần chạy Vite.
-- `.gitignore` bỏ qua `.env`, `vendor/`, `node_modules/`, `public/app/` (bản build), `frontend/.env.local`, `e2e/.auth/`, `e2e/.env.e2e`, `playwright-report/`, `test-results/`.
+- `.gitignore` bỏ qua `.env`, `vendor/`, `node_modules/`, `public/app/` (bản build), `frontend/.env.local`, `e2e/playwright/.auth/`, `e2e/.env.e2e`, `playwright-report/`, `test-results/`.
 - Thành viên chỉ cần xem/chạy SQL (nhóm môn DB) không phải cài Laravel: import file trong `database/dumps/` bằng phpMyAdmin.
 - Giao việc và theo dõi tiến độ bằng sheet "Kế hoạch chia việc môn Web" (trang Task, Tiến độ); bug tìm được khi kiểm thử ghi thành GitHub Issue (cũng là minh chứng cho báo cáo kiểm thử).
 - Tạo sẵn **mẫu trên GitHub** khớp với mục 12.3: `.github/ISSUE_TEMPLATE/bug_report.md`, `.github/ISSUE_TEMPLATE/task.md`, `.github/PULL_REQUEST_TEMPLATE.md`. Như vậy định dạng được giữ ngay cả khi không dùng AI.
 - Không commit dữ liệu thật, mật khẩu thật.
 - **ERD vẽ dạng mã** (dbdiagram.io/DBML) và lưu trong `docs/erd/`, không chỉ vẽ kéo thả: có lịch sử thay đổi, cả nhóm cùng xem bản mới nhất, AI đọc được để đối chiếu với SQL. Ảnh ERD cho báo cáo export từ file này.
-- **CI bằng GitHub Actions (rút gọn ngày 2026-11-23)**: mỗi Pull Request tự động dựng MySQL 8.4 (service container), cài PHP 8.4 và `composer install`, chạy `php artisan migrate --seed`; cài Node, `npm ci`, `npm run build` frontend (lỗi kiểu TypeScript cũng làm build đỏ); rồi khởi động `php artisan serve` và chạy bộ Playwright trong `e2e/`. Không chạy kiểm tra định dạng code (Pint, ESLint) trên CI để thành viên không bị báo đỏ vì lỗi định dạng; `npm run lint` chạy tay khi cần. CI dùng MySQL 8.4 giống máy dev; là minh chứng cho báo cáo kiểm thử. PR chỉ được merge khi CI xanh.
+- **CI bằng GitHub Actions (rút gọn ngày 2026-11-23)**: mỗi Pull Request tự động cài dự án theo đúng các bước trong README (`docker compose`, dùng chung `compose.yaml`), chạy `php artisan migrate --seed`; cài Node, `npm ci`, `npm run build` frontend (lỗi kiểu TypeScript cũng làm build đỏ); rồi chạy bộ Playwright trong `e2e/` trên bản build (`vite preview`). Không chạy kiểm tra định dạng code (Pint, ESLint) trên CI để thành viên không bị báo đỏ vì lỗi định dạng; `npm run lint` chạy tay khi cần. CI dùng MySQL 8.4 giống máy dev; là minh chứng cho báo cáo kiểm thử. PR chỉ được merge khi CI xanh.
 
 ### 7.10 Dữ liệu mẫu bằng script
 - Không nhập tay. Dùng **Seeder của Laravel** với danh sách soạn sẵn và **seed cố định** (`mt_srand(...)`): chạy lại trong cùng ngày luôn ra cùng dữ liệu, chỉnh được số lượng. Lượt khám, bệnh án, hóa đơn, cấp phát được tạo **qua SP và trigger thật**, giờ lùi về quá khứ bằng `SET TIMESTAMP` của MySQL; ngày tính theo hôm nay nên muốn có hàng đợi của ngày mới thì chạy lại `migrate:fresh --seed`.

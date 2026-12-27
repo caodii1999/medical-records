@@ -1,0 +1,47 @@
+{
+  "login": {
+    "title": "Đăng nhập",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "submit": "Đăng nhập",
+    "invalidCredentials": "Email hoặc mật khẩu không đúng."
+  },
+  "header": {
+    "logout": "Đăng xuất"
+  },
+  "menu": {
+    "title": "Menu chính",
+    "patients": "Bệnh nhân",
+    "createVisit": "Tạo lượt khám",
+    "staff": "Nhân viên"
+  },
+  "roles": {
+    "receptionist": "Lễ tân",
+    "doctor": "Bác sĩ"
+  },
+  "toast": {
+    "close": "Đóng thông báo"
+  },
+  "staff": {
+    "title": "Nhân viên",
+    "keyword": "Họ tên, email hoặc số điện thoại",
+    "search": "Tìm",
+    "create": "Thêm nhân viên",
+    "form": {
+      "title": "Thêm nhân viên",
+      "fullName": "Họ tên",
+      "email": "Email đăng nhập",
+      "role": "Vai trò",
+      "specialty": "Chuyên khoa",
+      "password": "Mật khẩu",
+      "save": "Lưu"
+    }
+  },
+  "accessLog": {
+    "action": "Hành động",
+    "filter": "Lọc",
+    "actions": {
+      "createStaff": "Thêm nhân viên"
+    }
+  }
+}

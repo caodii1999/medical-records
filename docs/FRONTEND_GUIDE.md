@@ -475,7 +475,7 @@ Không viết điều kiện theo `name` (tên tiếng Việt) hay `id` của da
 | Thông báo | `alert-allergy`, `toast-error` |
 | Badge | `visit-status-badge` |
 
-- Bộ test duy nhất là **Playwright** trong `e2e/`, viết theo mô hình **Page Object**: `data-testid` chỉ được dùng trong page object `e2e/pages/<Tên>Page.ts`, file test không chứa selector. Người làm màn hình viết luôn page object cho màn hình của mình. **Đổi hoặc xóa `data-testid` đã có là thay đổi phá vỡ**: phải sửa page object tương ứng và ghi trong Pull Request.
+- Bộ test duy nhất là **Playwright** trong `e2e/`, viết theo mô hình **Page Object** (`e2e/pages/<Tên>Page.ts`), file test không chứa selector. Page object chọn phần tử theo role, nhãn và chữ hiển thị trước, `data-testid` là cách cuối cùng; vì vậy **đổi chữ trên nút, tiêu đề, nhãn ô nhập thì sửa luôn `e2e/locales/vi.json`**. Người làm màn hình viết luôn page object cho màn hình của mình. **Đổi hoặc xóa `data-testid` đã có là thay đổi phá vỡ**: phải sửa page object tương ứng và ghi trong Pull Request.
 
 ### 10.2 An toàn dữ liệu (quy tắc code cơ bản)
 Nhóm không làm kiểm thử bảo mật, nhưng vẫn giữ các quy tắc viết code sau:
