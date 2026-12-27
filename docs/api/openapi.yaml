@@ -183,7 +183,7 @@ paths:
       summary: Nhật ký truy cập (mới nhất trước)
       description: 'Quyền cần: `staff.manage`'
       parameters:
-        - { name: action, in: query, schema: { type: string }, description: 'auth.login, auth.login_failed, auth.logout, staff.create, staff.update' }
+        - { name: action, in: query, schema: { type: string }, description: 'auth.login, auth.login_failed, auth.logout, staff.create, staff.update, medical_record.update, medical_record.lock, prescription.update' }
         - { name: account_id, in: query, schema: { type: integer } }
         - { name: from, in: query, schema: { type: string, format: date }, description: yyyy-MM-dd }
         - { name: to, in: query, schema: { type: string, format: date }, description: yyyy-MM-dd }

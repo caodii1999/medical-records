@@ -611,6 +611,8 @@ Chi tiết cột: `docs/erd/schema.dbml` (khớp `database/sql/`).
 - `patients.patient_code` sinh từ `id`, điền ngay sau khi thêm bệnh nhân, trong cùng transaction.
 - Tiền là số đồng nguyên, `DECIMAL(12,0)`. Cột `*_by` trỏ tới `accounts`; `doctor_id` trỏ tới `staff`.
 
+- SP, function, trigger (`V6`, `V7`): danh sách, tham số và mã lỗi ở `docs/BACKEND_GUIDE.md` mục 5.5.
+
 Khi thêm hoặc sửa bảng, cập nhật luôn mục này và `docs/erd/schema.dbml`.
 
 ### 7.9 Quản lý code trên GitHub
@@ -729,8 +731,8 @@ Câu hỏi / cảnh báo → tìm top-k đoạn liên quan → gửi cho Claude 
 - [ ] Chuyên đề làm tiếp trên PHP hay migrate sang Java ngay từ đầu Chuyên đề? (Gợi ý: migrate sớm thì các phần mới như rule engine, escalation, Telegram, RAG chỉ phải viết một lần bằng Java, thay vì viết bằng PHP rồi viết lại ở Đồ án. Laravel 13 hết vá bảo mật 17/3/2028.)
 - [ ] Java framework cho đồ án (mặc định đề xuất Spring Boot).
 - [ ] Khổ giấy trang in đơn thuốc, phiếu khám, hóa đơn (A4 hay A5).
-- [ ] Cảnh báo dị ứng khi kê đơn: chặn hẳn, hay cho bác sĩ xác nhận rồi tiếp tục.
-- [ ] Cấp phát thuốc: chỉ theo FEFO tự động, hay cho phép chọn lô bằng tay.
+- [x] Có cảnh báo dị ứng thì bác sĩ phải nhập lý do mới kê tiếp được, lưu ở `prescription_items.allergy_override_reason`.
+- [x] Cấp phát thuốc: chỉ theo FEFO tự động, sau khi hóa đơn đã thanh toán.
 - [ ] Khoảng thời gian polling cho hàng đợi và chuông thông báo (gợi ý 5 giây cho hàng đợi khám).
 - [x] Danh sách mã quyền (12 mã, mục 7.3) và mã lỗi API nền tảng (mục 7.4) giai đoạn 1.
 - [ ] Công cụ soạn báo cáo chung (Word hay Google Docs); cách tự kiểm tra Turnitin trước khi nộp.

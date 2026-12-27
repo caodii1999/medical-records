@@ -441,11 +441,11 @@ Không viết điều kiện theo `name` (tên tiếng Việt) hay `id` của da
 
 ### 9.6 Kê đơn thuốc
 - Cảnh báo dị ứng và không đủ tồn kho do backend trả về, hiển thị `Alert` nổi bật ngay tại dòng thuốc.
-- Chặn hẳn hay cho bác sĩ xác nhận rồi tiếp tục: `[CẦN XÁC NHẬN VỚI BE]`.
+- Có cảnh báo dị ứng thì bác sĩ phải nhập lý do mới kê tiếp được, lưu ở `prescription_items.allergy_override_reason`. Thiếu tồn kho chỉ cảnh báo, không chặn.
 
 ### 9.7 Kho thuốc, cấp phát
 - Kho hiển thị theo lô (số lô, hạn dùng, số lượng còn); đánh dấu lô sắp hết hạn, thuốc dưới mức tồn tối thiểu.
-- Cấp phát: backend chọn lô theo FEFO; frontend hiển thị lô đã trừ. Có cho chọn lô tay không: `[CẦN XÁC NHẬN VỚI BE]`.
+- Cấp phát: backend chọn lô theo FEFO; frontend hiển thị lô đã trừ. Không chọn lô bằng tay.
 
 ### 9.8 Thu phí, hóa đơn
 - Tổng tiền do backend tính. Trạng thái Chưa thanh toán / Đã thanh toán; phương thức lấy từ danh mục.

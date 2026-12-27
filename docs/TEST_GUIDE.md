@@ -89,7 +89,7 @@ Lễ tân: Tìm BN → (Thêm BN) / (Check-in lịch hẹn) → Tạo lượt kh
 | Tồn kho khớp phiếu nhập/xuất, không âm | DB | Xuất vượt tồn → lỗi 409, tồn kho không đổi |
 | Cấp phát theo lô hạn gần nhất trước (FEFO) | DB | Lô hạn gần nhất bị trừ trước; thiếu thì trừ tiếp lô kế |
 | Khóa bệnh án → "Chờ thanh toán"; thanh toán → "Hoàn tất" | DB | Trạng thái lượt khám đổi đúng sau mỗi thao tác |
-| Cảnh báo dị ứng, thiếu tồn khi kê đơn | Backend | Response có cảnh báo; giao diện hiện `Alert` tại dòng thuốc (chặn hay cho xác nhận: `[CẦN XÁC NHẬN VỚI BE]`) |
+| Cảnh báo dị ứng, thiếu tồn khi kê đơn | Backend | Response có cảnh báo; giao diện hiện `Alert` tại dòng thuốc; dị ứng phải nhập lý do mới kê tiếp được, thiếu tồn chỉ cảnh báo |
 | Kiểm tra quyền theo mã quyền (12 mã, mục 4.1) | Backend | Không có quyền → 403 dù gọi thẳng API; giao diện ẩn mục menu/nút |
 | Ghi nhật ký | DB/Backend | Đăng nhập, đăng xuất, đăng nhập sai và thao tác quan trọng có bản ghi trong nhật ký truy cập |
 | Kiểm tra dữ liệu nhập | Backend | Sai định dạng/thiếu → 422 kèm lỗi theo field |

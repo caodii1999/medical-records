@@ -25,7 +25,9 @@ class ApiExceptionRenderer
 {
     public static function register(Exceptions $exceptions): void
     {
+        // Lỗi nghiệp vụ không phải lỗi hệ thống: không ghi vào log.
         $exceptions->dontReport(BusinessException::class);
+        $exceptions->dontReportWhen(fn (Throwable $e) => $e instanceof QueryException && ($e->errorInfo[0] ?? null) === '45000');
 
         $exceptions->render(fn (Throwable $e, Request $request) => $request->is('api/*', 'sanctum/*') ? self::toResponse($e) : null);
     }
