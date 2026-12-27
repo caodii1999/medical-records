@@ -222,6 +222,25 @@ Giai đoạn sau chỉ **thêm** chức năng. "Không sửa" nghĩa là không 
 
 Trigger chỉ cho ràng buộc toàn vẹn ổn định; không nhồi nghiệp vụ dễ thay đổi. Mọi SP/trigger/function có tài liệu theo mẫu E (mục 13).
 
+**Stored procedure backend gọi** (`V7__procedures.sql`). Mỗi SP tự mở và đóng transaction, nên **không gọi bên trong `DB::transaction`**. Lỗi nghiệp vụ trả 409, `ApiExceptionRenderer` tự xử lý.
+
+| Gọi | Việc | Mã lỗi |
+|---|---|---|
+| `sp_create_visit(patient_id, doctor_id, priority_type_id, appointment_id, reason, account_id)` → `visit_id`, `queue_number` | Tạo lượt khám hôm nay, cấp số; có `appointment_id` thì check-in lịch hẹn | `PATIENT_NOT_FOUND`, `DOCTOR_NOT_AVAILABLE`, `APPOINTMENT_NOT_AVAILABLE`, `VISIT_ALREADY_OPEN` |
+| `sp_call_next_patient(doctor_id)` → `visit_id` | Gọi người kế tiếp: ưu tiên trước, rồi số thứ tự | `VISIT_IN_PROGRESS`, `QUEUE_EMPTY` |
+| `sp_lock_medical_record(medical_record_id, account_id)` | Khóa bệnh án | `DIAGNOSIS_REQUIRED`, `RECORD_LOCKED` |
+| `sp_create_invoice(visit_id, service_ids, account_id)` → `invoice_id`, `total_amount` | Lập hóa đơn gồm dịch vụ (mảng JSON) và thuốc trong đơn | `VISIT_NOT_AWAITING_PAYMENT`, `INVOICE_EXISTS`, `SERVICE_NOT_AVAILABLE` |
+| `sp_dispense_prescription(prescription_id, account_id)` | Cấp phát cả đơn theo FEFO, sau khi đã thanh toán | `PRESCRIPTION_NOT_READY`, `PRESCRIPTION_DISPENSED`, `INSUFFICIENT_STOCK` |
+| `sp_create_daily_notifications()` | Tạo thông báo hằng ngày, chạy lại không trùng | |
+
+**Function dùng khi kê đơn**: `fn_has_drug_allergy(patient_id, drug_id)`, `fn_available_stock(drug_id)` (bỏ lô đã hết hạn).
+
+**Trigger tự chạy** (`V6__functions_and_triggers.sql`), code chỉ cần `INSERT`/`UPDATE` bình thường:
+- Nhập, xuất kho: thêm dòng `stock_movements`, tồn của lô tự đổi; quá tồn báo `INSUFFICIENT_STOCK`; không sửa, không xóa phiếu (`STOCK_MOVEMENT_IMMUTABLE`).
+- Thanh toán: cập nhật `paid_at`, `payment_method_id`, `collected_by`; lượt khám tự sang "Hoàn tất"; hóa đơn đã thanh toán không đổi được (`INVOICE_PAID`).
+- Bệnh án đã khóa: chặn sửa bệnh án, chẩn đoán, đơn thuốc (`RECORD_LOCKED`).
+- Nhật ký sửa bệnh án, đơn thuốc: chỉ ghi tên cột đã đổi, không ghi nội dung y tế.
+
 ### 5.6 Thực thể giai đoạn 1
 - **Tài khoản, tổ chức, danh mục** (`V1`, `V2`): `accounts`, `roles`, `permissions`, `role_permissions`, `account_roles`, `specialties`, `staff` (`account_id`, bác sĩ có `specialty_id`), `access_logs`; danh mục `priority_types`, `notification_types`, `appointment_statuses`, `visit_types`, `visit_statuses`, `vital_sign_types` (có `unit`), `vital_sign_sources`, `payment_methods`.
 - **Nghiệp vụ** (`V4__clinical_tables.sql`; chi tiết cột ở `docs/erd/schema.dbml`). Phiếu nhập kho có `quantity` dương, phiếu xuất âm; `paid_at`, `dispensed_at`, `read_at` NULL nghĩa là chưa thanh toán, chưa cấp phát, chưa đọc:

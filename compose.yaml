@@ -21,6 +21,8 @@ services:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
       - --default-time-zone=+07:00
+      # Tắt binary log để tài khoản của app tạo được trigger, function (không dùng replication)
+      - --skip-log-bin
     ports:
       - "3306:3306"
     volumes:
