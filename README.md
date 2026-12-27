@@ -52,7 +52,7 @@ npm run dev
 | http://127.0.0.1:8000 | API |
 | http://127.0.0.1:8081 | phpMyAdmin (tài khoản `DB_USERNAME` / `DB_PASSWORD`) |
 
-Tài khoản thử (dữ liệu giả): `letan1@phongkham.test`, `letan2@phongkham.test`, `bacsi1@phongkham.test`, `admin@phongkham.test`. Mật khẩu chung là `SEED_DEFAULT_PASSWORD` trong `.env.example`.
+Tài khoản thử (dữ liệu giả): `letan1@phongkham.test`, `letan2@phongkham.test`, `bacsi1@phongkham.test` đến `bacsi8@phongkham.test`, `admin@phongkham.test`. Mật khẩu chung là `SEED_DEFAULT_PASSWORD` trong `.env.example`.
 
 ## Lệnh thường dùng
 
@@ -63,6 +63,8 @@ Tài khoản thử (dữ liệu giả): `letan1@phongkham.test`, `letan2@phongkh
 | Xem log ứng dụng | `docker compose logs -f app` |
 | Lệnh artisan | `docker compose exec app php artisan <lệnh>` |
 | Lệnh Composer | `docker compose exec app composer <lệnh>` |
+| Tạo lại dữ liệu mẫu (hàng đợi tính theo hôm nay) | `docker compose exec app php artisan migrate:fresh --seed` |
+| Dữ liệu mẫu lớn cho biểu đồ, báo cáo | `docker compose exec app php artisan migrate:fresh --seed --seeder=DemoSeeder` |
 | Xóa dữ liệu MySQL | `docker compose down -v` |
 
 Sau khi `git pull`: nếu có file mới trong `database/migrations/` thì chạy `docker compose exec app php artisan migrate`; nếu `composer.lock` thay đổi thì chạy `docker compose exec app composer install`; nếu `frontend/package-lock.json` thay đổi thì chạy `npm install` trong `frontend/`; nếu `compose.yaml` hoặc `docker/` thay đổi thì chạy `docker compose up -d --build`.

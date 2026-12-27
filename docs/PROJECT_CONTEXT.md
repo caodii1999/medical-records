@@ -654,7 +654,7 @@ repo/
 - **CI bằng GitHub Actions (rút gọn ngày 2026-11-23)**: mỗi Pull Request tự động dựng MySQL 8.4 (service container), cài PHP 8.4 và `composer install`, chạy `php artisan migrate --seed`; cài Node, `npm ci`, `npm run build` frontend (lỗi kiểu TypeScript cũng làm build đỏ); rồi khởi động `php artisan serve` và chạy bộ Playwright trong `e2e/`. Không chạy kiểm tra định dạng code (Pint, ESLint) trên CI để thành viên không bị báo đỏ vì lỗi định dạng; `npm run lint` chạy tay khi cần. CI dùng MySQL 8.4 giống máy dev; là minh chứng cho báo cáo kiểm thử. PR chỉ được merge khi CI xanh.
 
 ### 7.10 Dữ liệu mẫu bằng script
-- Không nhập tay. Dùng **Seeder + Factory của Laravel** (Faker, locale `vi_VN`) với **seed cố định** (`fake()->seed(...)`): chạy lại luôn ra cùng dữ liệu, chỉnh được số lượng.
+- Không nhập tay. Dùng **Seeder của Laravel** với danh sách soạn sẵn và **seed cố định** (`mt_srand(...)`): chạy lại trong cùng ngày luôn ra cùng dữ liệu, chỉnh được số lượng. Lượt khám, bệnh án, hóa đơn, cấp phát được tạo **qua SP và trigger thật**, giờ lùi về quá khứ bằng `SET TIMESTAMP` của MySQL; ngày tính theo hôm nay nên muốn có hàng đợi của ngày mới thì chạy lại `migrate:fresh --seed`.
 - Danh mục cố định (vai trò, quyền, trạng thái, loại sinh hiệu, ICD-10, chuyên khoa...) nằm trong file SQL ở `database/sql/` để Java dùng lại; Seeder chỉ sinh dữ liệu nghiệp vụ giả.
 - Hai chế độ (hai Seeder riêng):
   - *Báo cáo môn DB* (`ReportSeeder`, mặc định của `migrate --seed`): 10–20 dòng mỗi bảng, bao quát đủ trường hợp ở mục 8.

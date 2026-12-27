@@ -257,10 +257,11 @@ Trigger chỉ cho ràng buộc toàn vẹn ổn định; không nhồi nghiệp 
 **Giai đoạn 2–3 (chỉ thêm)**: thêm dữ liệu vào `roles`, `visit_types`, `vital_sign_sources`, `permissions`, `notification_types`; thêm cột `vital_signs.device_id`; bảng mới `devices`, `alert_levels`, `alert_rules`, `alerts`, `escalation_policies`, `escalation_steps`, `alert_notifications`, `duty_shifts`, `patient_doctor_assignments`, `patient_contacts` (cờ đồng ý nhận thông báo), `emergency_facilities`, `document_types`, `medical_documents`, `care_protocols`, `document_chunks`, `llm_requests`.
 
 ### 5.7 Dữ liệu mẫu
-- Không nhập tay. Seeder + Factory (Faker `vi_VN`) với seed cố định (`fake()->seed(...)`).
+- Không nhập tay. Seeder với danh sách soạn sẵn và seed cố định (`mt_srand(...)`). Lượt khám, bệnh án, hóa đơn, cấp phát được tạo **qua SP và trigger thật**, giờ lùi về quá khứ bằng `SET TIMESTAMP` của MySQL; ngày tính theo hôm nay nên muốn có hàng đợi của ngày mới thì chạy lại `migrate:fresh --seed`.
 - Danh mục cố định (vai trò, quyền, trạng thái, loại sinh hiệu, ICD-10, chuyên khoa...) nằm trong `database/sql/`; Seeder chỉ sinh dữ liệu nghiệp vụ giả.
 - `ReportSeeder` (mặc định của `migrate --seed`): 10–20 dòng mỗi bảng, bao quát: bệnh nhân mới/cũ, có/không dị ứng, hồ sơ nghi trùng, lượt khám có/không ưu tiên, lượt khám ở cả 4 trạng thái và lượt khám hủy, bệnh án đã khóa/chưa khóa/có bổ sung, đơn nhiều thuốc, thuốc nhiều lô hạn khác nhau, lô sắp hết hạn, thuốc dưới tồn tối thiểu, hóa đơn chưa/đã thanh toán, tái khám, lịch hẹn không đến.
 - `DemoSeeder`: vài trăm lượt khám trải đều vài tháng cho dashboard và report.
+- Bệnh nhân mẫu hay dùng: `BN000001` (tăng huyết áp, khám nhiều lần, có biểu đồ sinh hiệu), `BN000002` và `BN000014` (nghi trùng; `BN000002` dị ứng Amoxicillin, đang khám với `bacsi1`), `BN000015` (chưa khám lần nào).
 - **Tài khoản test cho Playwright**: `TestAccountSeeder` tạo `letan1@phongkham.test`, `letan2@phongkham.test`, `bacsi1@phongkham.test`, `admin@phongkham.test`; mật khẩu chung đọc từ `SEED_DEFAULT_PASSWORD`.
 - Xuất `database/dumps/*.sql` bằng `mysqldump` cho người chỉ cần import qua phpMyAdmin.
 - Luôn là dữ liệu giả. ICD-10 và tên thuốc có thể lấy theo danh mục thật (ghi nguồn).
