@@ -69,6 +69,28 @@ Tài khoản thử (dữ liệu giả): `letan1@phongkham.test`, `letan2@phongkh
 
 Sau khi `git pull`: nếu có file mới trong `database/migrations/` thì chạy `docker compose exec app php artisan migrate`; nếu `composer.lock` thay đổi thì chạy `docker compose exec app composer install`; nếu `frontend/package-lock.json` thay đổi thì chạy `npm install` trong `frontend/`; nếu `compose.yaml` hoặc `docker/` thay đổi thì chạy `docker compose up -d --build`.
 
+## Kiểm thử
+
+Bộ test Playwright (API và giao diện) nằm trong `e2e/`. Cài một lần:
+
+```bash
+cd e2e
+npm install
+npx playwright install chromium
+cp .env.e2e.example .env.e2e          # Windows PowerShell: copy .env.e2e.example .env.e2e
+```
+
+Bật backend (`docker compose up -d`) rồi chạy trong `e2e/`:
+
+| Việc | Lệnh |
+|---|---|
+| Chạy tất cả | `npm test` |
+| Chỉ API / chỉ giao diện | `npm run test:api` / `npm run test:ui` |
+| Giao diện trên điện thoại (cài thêm `npx playwright install webkit`) | `npm run test:mobile` |
+| Mở báo cáo | `npm run report` |
+
+Mỗi Pull Request được GitHub Actions chạy lại toàn bộ test; chỉ merge khi CI xanh.
+
 ## Xử lý lỗi
 
 | Lỗi | Cách xử lý |

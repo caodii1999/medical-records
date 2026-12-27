@@ -168,7 +168,7 @@ Mỗi module nên có ít nhất một test 403 (vai trò không có quyền g�
 | Thông báo | `alert-allergy`, `toast-error` |
 | Badge trạng thái | `visit-status-badge` |
 
-- Danh sách `data-testid` thật lấy từ code frontend. Thiếu `data-testid` cho phần tử cần test: ghi `[CẦN BỔ SUNG data-testid: <phần tử>]`. `data-testid` chỉ xuất hiện trong page object; đổi/xóa `data-testid` cũ thì sửa page object tương ứng và ghi trong Pull Request.
+- Page object ưu tiên role, nhãn và chữ hiển thị (mục 7); `data-testid` chỉ dùng khi không có cách nào khác và chỉ xuất hiện trong page object. Danh sách thật lấy từ code frontend; thiếu thì ghi `[CẦN BỔ SUNG data-testid: <phần tử>]`. Đổi/xóa `data-testid` cũ thì sửa page object tương ứng và ghi trong Pull Request.
 - Giao diện hiển thị mã bệnh nhân, không hiển thị `id`; ngày `dd/MM/yyyy`, ngày giờ `dd/MM/yyyy HH:mm`, tiền dạng `150.000 ₫`.
 
 ---
@@ -177,73 +177,137 @@ Mỗi module nên có ít nhất một test 403 (vai trò không có quyền g�
 
 ```
 e2e/
-├── package.json           # Playwright tách riêng, không phụ thuộc mã nguồn backend
-├── playwright.config.ts   # 3 project: setup, api, ui
-├── .env.e2e.example       # mẫu biến môi trường; .env.e2e thật không commit
-├── .auth/                 # storageState theo vai trò (sinh tự động, không commit)
-├── pages/                 # PAGE OBJECT: locator + thao tác của từng màn hình, KHÔNG assert
-│   ├── LoginPage.ts  AppLayoutPage.ts  StaffListPage.ts  AccessLogListPage.ts
-├── apis/                  # API OBJECT: hàm gọi endpoint của từng module, trả APIResponse
+├── package.json            # Playwright tách riêng, không phụ thuộc mã nguồn backend
+├── playwright.config.ts
+├── .env.e2e.example        # mẫu biến môi trường; .env.e2e thật không commit
+├── playwright/.auth/       # phiên đăng nhập theo vai trò (sinh tự động, không commit)
+├── locales/vi.json         # chữ hiển thị trên giao diện mà locator và test cần dùng
+├── pages/                  # PAGE OBJECT: mỗi trang hoặc component dùng chung một class
+│   ├── BasePage.ts         # goto(), reload(), đọc bảng, đọc thông báo
+│   ├── AppHeader.ts  AppMenu.ts
+│   └── LoginPage.ts  StaffListPage.ts  AccessLogListPage.ts
+├── apis/                   # API OBJECT: mỗi module một class, trả APIResponse
 │   ├── AuthApi.ts  StaffApi.ts  AccessLogApi.ts
-├── fixtures/              # index.ts (test, expect, page object, apiAs, apiGuest), roles.ts, session.ts
-├── setup/                 # auth.setup.ts: đăng nhập từng vai trò qua giao diện, lưu storageState
-├── data/                  # hàm tạo dữ liệu test giả (unique.ts: hậu tố duy nhất)
-└── tests/                 # TEST CASE: chỉ gọi page object / API object và assert
-    ├── api/<module>/      # API test, ví dụ tests/api/admin/staff.spec.ts
-    ├── ui/<module>/       # E2E trên giao diện, ví dụ tests/ui/admin/staff-list.spec.ts
-    └── flows/             # luồng đầu-cuối nhiều vai trò (bước ghép)
+├── data/accounts.ts        # tài khoản test, đường dẫn file phiên đăng nhập
+├── fixtures/               # mỗi file một mục đích
+│   ├── locale.fixture.ts   # text: chữ hiển thị theo option `language` (mặc định `vi`)
+│   ├── pages.fixture.ts    # mỗi page object một fixture
+│   ├── data.fixture.ts     # accounts, newDoctor...
+│   ├── api.fixture.ts      # apiAs, apiGuest
+│   └── index.ts            # gộp bằng mergeTests; file test chỉ import từ đây
+└── tests/                  # TEST CASE: chỉ gọi method và assert
+    ├── auth.setup.ts       # đăng nhập từng vai trò một lần, lưu phiên
+    ├── api/<module>/       # API test, ví dụ tests/api/admin/staff.spec.ts
+    ├── ui/<module>/        # E2E trên giao diện, ví dụ tests/ui/admin/staff-list.spec.ts
+    └── flows/              # luồng đầu-cuối nhiều vai trò (bước ghép)
 ```
 Module dùng tên chữ thường `kebab-case`: `patients`, `appointments`, `visits`, `vital-signs`, `medical-records`, `prescriptions`, `pharmacy`, `billing`, `reports`, `notifications`, `admin`, `auth`.
 
-**Các file mẫu để copy cách làm**: page object `pages/StaffListPage.ts`, API object `apis/StaffApi.ts`, API test `tests/api/admin/staff.spec.ts`, UI test `tests/ui/admin/staff-list.spec.ts`. Bộ mẫu hiện có 18 test (TC-AUTH-001..010, TC-ADMIN-001..008).
+**Các file mẫu để copy cách làm**: page object `pages/StaffListPage.ts`, API object `apis/StaffApi.ts`, API test `tests/api/admin/staff.spec.ts`, UI test `tests/ui/admin/staff-list.spec.ts`. Bộ mẫu hiện có 20 test (TC-AUTH-001..010, TC-ADMIN-001..010).
 
 ### 6.1 Biến môi trường (`.env.e2e`)
 | Biến | Ý nghĩa |
 |---|---|
-| `E2E_BASE_URL` | Địa chỉ ứng dụng, mặc định `http://127.0.0.1:8000` |
-| `SEED_DEFAULT_PASSWORD` | Mật khẩu chung của tài khoản test do seeder tạo (`letan1@phongkham.test`, `letan2@phongkham.test`, `bacsi1@phongkham.test`, `admin@phongkham.test`), khớp giá trị Laravel dùng |
+| `SEED_DEFAULT_PASSWORD` | Mật khẩu chung của tài khoản test do seeder tạo, khớp `.env` ở thư mục gốc |
+| `E2E_BASE_URL` | Tùy chọn: địa chỉ ứng dụng khác. Mặc định `http://localhost:5173`, Playwright dùng lại `npm run dev` đang mở hoặc tự bật frontend; backend phải chạy sẵn |
 | `PW_CHANNEL` | Tùy chọn: `chrome` để dùng Chrome đã cài trên máy |
 
 ### 6.2 Cấu hình (tóm tắt `playwright.config.ts`)
 | Project | Chạy file | Ghi chú |
 |---|---|---|
-| `setup` | `setup/*.setup.ts` | Đăng nhập 4 vai trò qua giao diện, lưu `.auth/<role>.json` |
-| `api` | `tests/api/**/*.spec.ts` | Không mở trình duyệt |
-| `ui` | `tests/ui/**`, `tests/flows/**` | Chạy sau `setup`, khung 1440 × 900, `locale vi-VN`, múi giờ `Asia/Ho_Chi_Minh` |
+| `setup` | `tests/auth.setup.ts` | Đăng nhập 4 vai trò qua giao diện, lưu `playwright/.auth/<vai trò>.json` |
+| `api` | `tests/api/**` | Không mở trình duyệt |
+| `chromium-desktop` | `tests/ui/**`, `tests/flows/**` | Full HD `1920 × 1080` |
+| `mobile-android`, `mobile-ios` | như trên | Device profile của Playwright (Pixel 7, iPhone 15), không đặt lại viewport |
 
-`testIdAttribute: 'data-testid'`, `trace: 'on-first-retry'`, `screenshot: 'only-on-failure'`, báo cáo HTML + `test-results/junit.xml`.
+- Các project giao diện khai báo `dependencies: ['setup']`. Ngôn ngữ `vi-VN`, múi giờ `Asia/Ho_Chi_Minh`.
+- `testIdAttribute` giữ mặc định `data-testid`, đúng thuộc tính frontend đang dùng.
+- Test chạy lần lượt (`workers: 1`) và chờ lâu hơn mặc định, vì `php artisan serve` xử lý từng request một.
+- `trace: 'on-first-retry'`, `screenshot: 'only-on-failure'`, báo cáo HTML + `test-results/junit.xml`.
 
-Lệnh chạy trong thư mục `e2e/`: `npm test` (tất cả), `npm run test:api`, `npm run test:ui`, `npm run test:smoke`, `npm run report` (mở báo cáo HTML).
+| Lệnh (trong `e2e/`) | Chạy |
+|---|---|
+| `npm test` | API và giao diện trên máy tính (CI chạy lệnh này) |
+| `npm run test:api` / `npm run test:ui` | Chỉ API / chỉ giao diện trên máy tính |
+| `npm run test:mobile` | Giao diện trên Android và iOS; cài thêm trình duyệt bằng `npx playwright install webkit` |
+| `npm run test:smoke` | Các test gắn `@smoke` |
+| `npm run report` | Mở báo cáo HTML |
 
-### 6.3 Ba lớp và ví dụ
+### 6.3 Các lớp và ví dụ
 
-**Page object** (`e2e/pages/<Tên>Page.ts`): khai báo locator bằng `getByTestId` và các thao tác; không assert.
+**Page object**: locator là thuộc tính `private readonly`, khởi tạo ở constructor; chữ lấy từ `text`; chỉ công khai method.
 ```ts
 // e2e/pages/StaffListPage.ts
 import type { Locator, Page } from '@playwright/test';
+import type { NewDoctor } from '../fixtures/data.fixture';
+import type { Text } from '../fixtures/locale.fixture';
+import { BasePage } from './BasePage';
 
-export class StaffListPage {
-  readonly keyword: Locator;
-  readonly searchButton: Locator;
-  readonly table: Locator;
-  readonly rows: Locator;
+export class StaffListPage extends BasePage {
+  protected override readonly path = 'admin/staff';
+  private readonly title: Locator;
+  private readonly keyword: Locator;
+  private readonly searchButton: Locator;
+  private readonly createButton: Locator;
+  private readonly form: Locator;
 
-  constructor(private readonly page: Page) {
-    this.keyword = page.getByTestId('staff-search-keyword');
-    this.searchButton = page.getByTestId('staff-search-submit');
-    this.table = page.getByTestId('staff-table');
-    this.rows = this.table.locator('tbody tr');
+  constructor(page: Page, text: Text) {
+    super(page, text);
+    this.title = page.getByRole('heading', { name: text.staff.title, exact: true });
+    this.keyword = page.getByRole('searchbox', { name: text.staff.keyword });
+    this.searchButton = page.getByRole('button', { name: text.staff.search, exact: true });
+    this.createButton = page.getByRole('button', { name: text.staff.create });
+    this.form = page.getByRole('dialog', { name: text.staff.form.title });
   }
 
-  async goto(): Promise<void> {
-    await this.page.goto('/app/admin/staff');
+  async isPageDisplayed(): Promise<boolean> {
+    return this.title.isVisible();
   }
 
   async search(keyword: string): Promise<void> {
     await this.keyword.fill(keyword);
     await this.searchButton.click();
   }
+
+  async createDoctor(doctor: NewDoctor): Promise<void> {
+    const { form: label } = this.text.staff;
+    await this.createButton.click();
+    await this.form.getByRole('textbox', { name: label.fullName }).fill(doctor.fullName);
+    await this.form.getByRole('textbox', { name: label.email }).fill(doctor.email);
+    await this.form.getByRole('combobox', { name: label.role }).selectOption(this.text.roles.doctor);
+    await this.form.getByRole('combobox', { name: label.specialty }).selectOption(doctor.specialty);
+    await this.form.getByLabel(label.password).fill(doctor.password);
+    await this.form.getByRole('button', { name: label.save }).click();
+  }
 }
+```
+
+**Test giao diện**: chỉ gọi method của page object và assert.
+```ts
+// e2e/tests/ui/admin/staff-list.spec.ts
+import { expect, storageStateOf, test } from '../../../fixtures';
+
+test.use({ storageState: storageStateOf('ADMIN') });
+
+test('TC-ADMIN-007: quản trị viên tìm nhân viên theo email', { tag: '@smoke' }, async ({ staffListPage, accounts }) => {
+  const { email } = accounts.DOCTOR;
+  await staffListPage.goto();
+
+  await staffListPage.search(email);
+
+  await expect.poll(() => staffListPage.getTableRows()).toEqual([expect.stringContaining(email)]);
+});
+
+test('TC-ADMIN-009: quản trị viên thêm bác sĩ', async ({ staffListPage, newDoctor }) => {
+  await staffListPage.goto();
+
+  await staffListPage.createDoctor(newDoctor);
+
+  expect(await staffListPage.getToastMessage()).toContain(newDoctor.fullName);
+  await staffListPage.search(newDoctor.email);
+  await expect.poll(() => staffListPage.getTableRows()).toEqual([expect.stringContaining(newDoctor.email)]);
+  expect((await staffListPage.getTableRows())[0]).toContain(newDoctor.specialty);
+});
 ```
 
 **API object** (`e2e/apis/<Module>Api.ts`): mỗi endpoint một hàm, nhận context từ `apiAs`/`apiGuest`, trả `APIResponse` để test tự assert mã HTTP.
@@ -251,21 +315,25 @@ export class StaffListPage {
 // e2e/apis/StaffApi.ts
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 
+export type StaffListParams = { keyword?: string; role?: string; page?: number; per_page?: number };
+export type CreateStaffBody = { full_name: string; email: string; password: string; role: string; specialty?: string };
+
 export class StaffApi {
   constructor(private readonly ctx: APIRequestContext) {}
 
-  list(params: { keyword?: string; page?: number; per_page?: number } = {}): Promise<APIResponse> {
+  list(params: StaffListParams = {}): Promise<APIResponse> {
     return this.ctx.get('/api/v1/staff', { params });
+  }
+
+  create(body: CreateStaffBody): Promise<APIResponse> {
+    return this.ctx.post('/api/v1/staff', { data: body });
   }
 }
 ```
 
-**Test case** (`e2e/tests/...`): import `test`, `expect` từ `fixtures`, không chứa `getByTestId` hay `/api/v1`.
+**API test**:
 ```ts
 // e2e/tests/api/admin/staff.spec.ts (trích)
-import { StaffApi } from '../../../apis/StaffApi';
-import { expect, test } from '../../../fixtures';
-
 test('TC-ADMIN-004: bác sĩ không có quyền xem nhân viên (403)', async ({ apiAs }) => {
   const staffApi = new StaffApi(await apiAs('DOCTOR'));
 
@@ -275,52 +343,54 @@ test('TC-ADMIN-004: bác sĩ không có quyền xem nhân viên (403)', async ({
   expect((await res.json()).code).toBe('FORBIDDEN');
 });
 ```
-```ts
-// e2e/tests/ui/admin/staff-list.spec.ts
-import { credentialsOf, expect, storageStateOf, test } from '../../../fixtures';
-
-test.use({ storageState: storageStateOf('ADMIN') });
-
-test('TC-ADMIN-007: quản trị viên tìm nhân viên theo email', { tag: '@smoke' }, async ({ staffListPage }) => {
-  const email = credentialsOf('DOCTOR').email;
-  await staffListPage.goto();
-  await expect(staffListPage.table).toBeVisible();
-
-  await staffListPage.search(email);
-
-  await expect(staffListPage.rows).toHaveCount(1);
-  await expect(staffListPage.rows.first()).toContainText(email);
-});
-```
 
 ### 6.4 Fixture
-`e2e/fixtures/index.ts` cung cấp:
 | Fixture | Dùng để |
 |---|---|
-| `apiAs(role)` | `APIRequestContext` đã đăng nhập theo vai trò, tự xử lý cookie Sanctum và header CSRF, tự đóng khi test xong |
-| `apiGuest()` | Context chưa đăng nhập (test 401, test đăng nhập) |
-| `loginPage`, `appLayout`, `staffListPage`, `accessLogListPage` | Page object tạo sẵn cho test UI |
-| `credentialsOf(role)`, `storageStateOf(role)` | Lấy email/mật khẩu test từ `.env.e2e`; dùng phiên đăng nhập đã lưu cho test UI |
+| `loginPage`, `staffListPage`, `accessLogListPage`, `appHeader`, `appMenu` | Page object tạo sẵn. Fixture chỉ khởi tạo, không gọi `goto()` hay thao tác trình duyệt |
+| `text` | Chữ hiển thị từ `locales/<ngôn ngữ>.json` |
+| `accounts` | Email, mật khẩu của `RECEPTIONIST`, `RECEPTIONIST_2`, `DOCTOR`, `ADMIN` |
+| `newDoctor` | Dữ liệu tự tạo, khác nhau ở mỗi test |
+| `apiAs(role)` | Context gọi API đã đăng nhập, tự xử lý cookie Sanctum và CSRF, tự đóng khi test xong |
+| `apiGuest()` | Context gọi API chưa đăng nhập |
+
+**Đăng nhập không dùng fixture**: test cần đăng nhập đặt `test.use({ storageState: storageStateOf('ADMIN') })`; test cần trạng thái chưa đăng nhập đặt `test.use({ storageState: { cookies: [], origins: [] } })`.
 
 Hai `apiAs` khác vai trò (hoặc `RECEPTIONIST` và `RECEPTIONIST_2`) là hai context độc lập, dùng cho test đồng thời và test phân quyền.
 
-**Thêm page object mới**: tạo `e2e/pages/<Tên>Page.ts`, rồi thêm một dòng vào kiểu `Fixtures` và một dòng `<tên>: async ({ page }, use) => use(new <Tên>Page(page))` trong `fixtures/index.ts`. API object không cần đăng ký, tạo bằng `new <Module>Api(await apiAs('...'))` trong test.
+**Thêm page object mới**: tạo `pages/<Tên>Page.ts` kế thừa `BasePage`, thêm chữ cần dùng vào `locales/vi.json`, rồi đăng ký trong `fixtures/pages.fixture.ts` (một dòng ở kiểu `PageFixtures`, một dòng ở `base.extend`). API object không cần đăng ký.
 
 ---
 
 ## 7. Quy ước viết test Playwright
 
-- **Chỉ đi qua API và giao diện.** Không truy vấn DB trực tiếp, không gọi code PHP, không dựa vào cấu trúc nội bộ Laravel. Muốn kiểm tra dữ liệu (tồn kho theo lô, trạng thái) thì đọc qua API.
-- **Tách page object và test case**:
-  - Selector (`getByTestId`, `getByRole`) chỉ nằm trong `e2e/pages/`; đường dẫn `/api/v1/...` chỉ nằm trong `e2e/apis/`.
-  - Page object và API object **không assert**; assert (`expect`) chỉ nằm trong file test.
-  - File test import `test`, `expect` từ `e2e/fixtures`, không import thẳng từ `@playwright/test`.
-- **Tên test**: `<Mã TC>: <tiêu đề>`, khớp bảng test case. Ví dụ `test('TC-VISIT-001: cấp số thứ tự tăng dần theo bác sĩ', ...)`.
+**Page object**
+- Mỗi trang, mỗi component dùng chung (header, menu) là một class trong `pages/`, kế thừa `BasePage`. Locator và method của trang nào nằm trong class của trang đó.
+- Locator là `private readonly`, khởi tạo ở constructor. Phần tử chỉ có sau một thao tác (ô nhập trong hộp thoại) được tìm trong method, xuất phát từ một locator đã khai báo.
+- Class cung cấp hai loại method: thao tác (`login()`, `search()`, `createDoctor()`) và kiểm tra/lấy dữ liệu (`isPageDisplayed()`, `getTableRows()`, `getToastMessage()`).
+- **Không dùng `expect` trong page object và API object**: assert là việc của test case.
+
+**File test**
+- Chỉ chứa kịch bản: gọi method và assert kết quả. Tuyệt đối không có `page.locator(...)`, `page.getBy...(...)`, không truy cập locator của page object, không viết đường dẫn `/api/v1/...`.
+- Import `test`, `expect` từ `fixtures`, không import thẳng từ `@playwright/test`. Page object lấy qua tham số, không tự `new`.
+- Kết quả trên màn hình cần thời gian để hiện ra thì assert bằng `expect.poll`, vì method trả giá trị ngay lúc gọi: `await expect.poll(() => loginPage.isPageDisplayed()).toBe(true)`. Không dùng `waitForTimeout`.
+- **Tên test**: `<Mã TC>: <tiêu đề>`, khớp bảng test case.
 - **Tag**: `@smoke` (luồng chính, chạy nhanh), `@concurrency` (test đồng thời). Cú pháp `test('...', { tag: '@smoke' }, async (...) => {...})`.
-- **Chọn phần tử** (trong page object): `page.getByTestId(...)`; `getByRole` khi có vai trò rõ ràng (nút, ô nhập có label). Không dùng class CSS, XPath, hay text dễ đổi.
-- **Dữ liệu độc lập**: mỗi test tự tạo dữ liệu qua API object của mình (tên bệnh nhân có hậu tố duy nhất từ `data/unique.ts`), không phụ thuộc thứ tự chạy hay số dòng có sẵn. Dữ liệu seed dùng cho danh mục, tài khoản test và dữ liệu đọc chéo của người khác. Test báo cáo/dashboard so sánh **mức thay đổi** trước và sau thao tác, không so số tuyệt đối.
-- **Chờ đúng cách**: dùng auto-wait và web-first assertion (`await expect(locator).toBeVisible()`), `expect.poll` cho dữ liệu cập nhật bằng polling (hàng đợi khám, chuông thông báo). Không dùng `waitForTimeout`.
-- **Bố cục test**: chuẩn bị → thao tác → kiểm tra, cách nhau một dòng trống. Một test kiểm một hành vi; luồng dài đặt trong `tests/flows/` và chia `test.step` theo vai trò.
+- **Bố cục**: chuẩn bị → thao tác → kiểm tra, cách nhau một dòng trống. Một test kiểm một hành vi; luồng dài đặt trong `tests/flows/` và chia `test.step` theo vai trò.
+
+**Thứ tự ưu tiên khi chọn locator**
+1. `getByRole()` kèm `name`
+2. `getByLabel()` (ví dụ ô mật khẩu, vì không có role)
+3. `getByPlaceholder()`
+4. `getByText()`
+5. `getByTestId()`: chỉ khi không dùng được các cách trên, kèm comment lý do
+
+- Không dùng CSS selector, XPath, hay locator phụ thuộc cấu trúc DOM hoặc tên class. Buộc phải dùng thì nêu lý do và hỏi trưởng nhóm trước.
+- Chữ trong locator (tên nút, tiêu đề, nhãn ô nhập) lấy từ `locales/<ngôn ngữ>.json`, không viết cứng trong page. File JSON chỉ chứa chữ, không chứa cấu trúc locator.
+
+**Dữ liệu**
+- **Chỉ đi qua API và giao diện.** Không truy vấn DB trực tiếp, không gọi code PHP. Muốn kiểm tra dữ liệu (tồn kho theo lô, trạng thái) thì đọc qua API.
+- Mỗi test tự tạo dữ liệu có hậu tố duy nhất (fixture trong `data.fixture.ts` hoặc qua API object), không phụ thuộc thứ tự chạy hay số dòng có sẵn. Dữ liệu seed dùng cho danh mục, tài khoản test và dữ liệu đọc chéo của người khác. Test báo cáo/dashboard so sánh **mức thay đổi** trước và sau thao tác, không so số tuyệt đối.
 - Không `test.only` trong code commit (CI chặn bằng `forbidOnly`).
 
 ---
@@ -364,7 +434,7 @@ Kiểm thử **phân quyền** (401 chưa đăng nhập, 403 không có quyền)
 
 ## 11. CI và hồi quy
 
-- GitHub Actions chạy mỗi Pull Request: MySQL 8.4, PHP 8.4, `composer install`, `php artisan migrate --seed`, build frontend, `php artisan serve`, rồi chạy Playwright (Chromium). **PR chỉ được merge khi CI xanh.** Báo cáo HTML lưu làm artifact (mở ở tab Actions để xem test lỗi).
+- GitHub Actions chạy mỗi Pull Request: cài dự án theo đúng các bước trong README (`docker compose`), `php artisan migrate --seed`, build frontend, rồi chạy Playwright (Chromium) trên bản build. **PR chỉ được merge khi CI xanh.** Báo cáo HTML lưu làm artifact (mở ở tab Actions để xem test lỗi).
 - Chạy local trên dữ liệu sạch: `docker compose exec app php artisan migrate:fresh --seed` trước khi chạy toàn bộ.
 - **Hồi quy**: khi thêm chức năng mới, chạy lại toàn bộ bộ test cũ, không sửa test. Test cũ phải sửa nghĩa là hợp đồng API hoặc nghiệp vụ đã bị đổi, cần báo trưởng nhóm. Riêng đổi `data-testid` thì chỉ sửa page object, không sửa file test.
 - Nhánh `test/...`; commit `test(<module>): <mô tả tiếng Việt>`, ví dụ `test(visits): kiểm tra cấp số thứ tự đồng thời`.
@@ -469,7 +539,8 @@ Kiểm thử **phân quyền** (401 chưa đăng nhập, 403 không có quyền)
 |---|---|
 | `e2e/pages/<Tên>Page.ts` | Tạo mới / Sửa |
 | `e2e/apis/<Module>Api.ts` | Tạo mới / Sửa |
-| `e2e/fixtures/index.ts` | Sửa (đăng ký page object mới) |
+| `e2e/fixtures/pages.fixture.ts` | Sửa (đăng ký page object mới) |
+| `e2e/locales/vi.json` | Sửa (thêm chữ hiển thị) |
 | `e2e/tests/<api|ui>/<module>/<chức-năng>.spec.ts` | Tạo mới |
 
 ## Nội dung file
@@ -490,7 +561,7 @@ Dán file này vào AI trước, rồi dùng (sửa phần trong `< >`):
 
 - **Viết test case**: "Theo TEST_GUIDE, viết test case mẫu B cho chức năng sau, gồm hợp lệ, không hợp lệ, biên, phân quyền. Mã bắt đầu từ `<TC-XXX-001>`: `<dán mô tả F-xx>`."
 - **Viết API test**: "Theo TEST_GUIDE mục 6–8, viết API object `e2e/apis/<Module>Api.ts` và API test cho `<TC-...>` dựa trên đoạn OpenAPI: `<dán>`. Làm giống `StaffApi.ts` và `tests/api/admin/staff.spec.ts`."
-- **Viết E2E test**: "Theo TEST_GUIDE, viết page object `e2e/pages/<Tên>Page.ts` cho màn hình `<route>` (danh sách `data-testid`: `<dán>`), đăng ký trong `fixtures/index.ts`, và test UI cho `<TC-...>`. Làm giống `StaffListPage.ts` và `tests/ui/admin/staff-list.spec.ts`."
+- **Viết E2E test**: "Theo TEST_GUIDE, viết page object `e2e/pages/<Tên>Page.ts` cho màn hình `<route>` (code component: `<dán>`), đăng ký trong `fixtures/pages.fixture.ts`, thêm chữ vào `locales/vi.json`, và test UI cho `<TC-...>`. Làm giống `StaffListPage.ts` và `tests/ui/admin/staff-list.spec.ts`."
 - **Viết luồng đầu-cuối**: "Theo TEST_GUIDE, viết `tests/flows/visit-lifecycle.spec.ts` cho luồng một lượt khám, chỉ dùng page object có sẵn `<danh sách>`, chia `test.step` theo vai trò, tag `@smoke`."
 - **Phân tích test lỗi**: "Test `<tên>` lỗi: `<dán lỗi/trace>`. Code: `<dán>`. Lỗi ở test, page object hay ở ứng dụng? Nếu ở ứng dụng, viết báo lỗi mẫu C."
 - **Review test**: "Theo TEST_GUIDE mục 7, review đoạn test sau, chỉ ra chỗ vi phạm quy ước (selector trong file test, assert trong page object...) kèm cách sửa: `<dán code>`."
