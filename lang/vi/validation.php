@@ -39,12 +39,16 @@ return [
     'unique' => ':Attribute đã được sử dụng.',
 
     'attributes' => [
+        'doctor_id' => 'bác sĩ',
         'email' => 'email',
         'from' => 'ngày bắt đầu',
         'full_name' => 'họ tên',
         'is_active' => 'trạng thái hoạt động',
         'password' => 'mật khẩu',
+        'patient_id' => 'bệnh nhân',
         'phone' => 'số điện thoại',
+        'priority_type' => 'đối tượng ưu tiên',
+        'reason' => 'lý do khám',
         'role' => 'vai trò',
         'specialty' => 'chuyên khoa',
         'to' => 'ngày kết thúc',

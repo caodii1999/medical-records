@@ -1,7 +1,7 @@
 # Frontend Guide: Hệ thống Quản lý Bệnh án
 
 > **File tự đủ khi làm phần giao diện** (Figma, HTML/CSS, TypeScript, React + Vite). Chỉ cần dán **một file này** vào AI rồi đặt câu hỏi (mẫu câu lệnh ở mục 16).
-> Trích từ `docs/PROJECT_CONTEXT.md`. **Ngày đồng bộ: 2026-12-15.** Nếu có mâu thuẫn, `PROJECT_CONTEXT.md` là bản đúng; yêu cầu mới của trưởng nhóm được ưu tiên hơn cả hai.
+> Trích từ `docs/PROJECT_CONTEXT.md`. **Ngày đồng bộ: 2026-12-27.** Nếu có mâu thuẫn, `PROJECT_CONTEXT.md` là bản đúng; yêu cầu mới của trưởng nhóm được ưu tiên hơn cả hai.
 > Vị trí trong repo: `docs/FRONTEND_GUIDE.md`. Chỉ trưởng nhóm được sửa.
 
 ---
@@ -110,7 +110,7 @@ Giai đoạn sau chỉ **thêm** chức năng, không sửa nghiệp vụ, hợp
 - Phát triển: `npm run dev` (Vite) chạy trên máy, song song với backend chạy bằng Docker (`docker compose up -d`, cổng 8000). Proxy của Vite chuyển `/api` và `/sanctum` sang Laravel để cùng origin, cookie đăng nhập hoạt động.
 - Demo/nộp bài: `npm run build`, kết quả vào `public/app/` của Laravel, truy cập qua `/app`. Vite đặt `base: '/app/'`, React Router đặt `basename="/app"`.
 - Đăng nhập bằng **Laravel Sanctum** chế độ SPA (cookie session + CSRF), do `src/api/client.ts` lo.
-- Tài liệu API là `docs/api/openapi.yaml`; kiểu TypeScript khớp file này.
+- Tài liệu API nằm trong `docs/api/`: `openapi.yaml` là mục lục, nội dung ở `<module>.yaml`, mã lỗi ở `errors.yaml`; kiểu TypeScript khớp các file này. Các mục dưới đây gọi chung là `openapi.yaml`.
 
 ### 3.3 Frontend không giữ nghiệp vụ
 Mỗi quy tắc nghiệp vụ chỉ nằm ở một nơi (DB hoặc backend). Frontend **chỉ hiển thị và gửi dữ liệu**:
@@ -637,7 +637,5 @@ Dán file này vào AI trước, rồi dùng (sửa phần trong `< >`):
 |---|---|
 | Khổ giấy trang in (A4 hay A5) | 5.3 |
 | Khoảng thời gian polling | 9.3 |
-| Cảnh báo dị ứng: chặn hay cho xác nhận | 9.6 |
-| Cấp phát: có cho chọn lô tay không | 9.7 |
 
 Khi trưởng nhóm chốt, nội dung được cập nhật vào `PROJECT_CONTEXT.md` và đồng bộ lại file này.

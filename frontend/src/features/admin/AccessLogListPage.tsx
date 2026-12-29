@@ -15,6 +15,7 @@ const ACTION_LABELS: Record<string, string> = {
   'auth.logout': 'Đăng xuất',
   'staff.create': 'Thêm nhân viên',
   'staff.update': 'Sửa nhân viên',
+  'visit.cancel': 'Hủy lượt khám',
   'medical_record.update': 'Sửa bệnh án',
   'medical_record.lock': 'Khóa bệnh án',
   'prescription.update': 'Sửa đơn thuốc',
@@ -23,6 +24,7 @@ const ACTION_LABELS: Record<string, string> = {
 const ENTITY_LABELS: Record<string, string> = {
   accounts: 'Tài khoản',
   staff: 'Nhân viên',
+  visits: 'Lượt khám',
   medical_records: 'Bệnh án',
   prescriptions: 'Đơn thuốc',
 };

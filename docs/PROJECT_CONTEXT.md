@@ -1,7 +1,7 @@
 # Project Context: Hệ thống Quản lý Bệnh án
 
 > File này là ngữ cảnh chung cho mọi cuộc trò chuyện về dự án. Đọc kỹ trước khi trả lời. Khi thông tin trong file mâu thuẫn với yêu cầu mới của người dùng, ưu tiên yêu cầu mới và nhắc người dùng cập nhật file.
-> **Cập nhật lần cuối: 2026-12-15.**
+> **Cập nhật lần cuối: 2026-12-27.**
 
 ---
 
@@ -440,9 +440,9 @@ repo/                           # thư mục gốc dự án Laravel
 - **Module** (dùng làm tên thư mục con trong mỗi tầng và tên file route): `Patients`, `Appointments`, `Visits`, `VitalSigns`, `MedicalRecords`, `Prescriptions`, `Pharmacy` (kho thuốc, cấp phát), `Billing`, `Reports`, `Notifications`, `Admin`, `Auth`.
 - Giai đoạn 2 thêm module mới (`Alerts`, `Devices`, `Documents`, `Rag`...): thêm thư mục và file route mới, chỉ thêm một dòng include trong `routes/api.php`; không sửa module cũ.
 - **API JSON** có tiền tố `/api/v1/...`. Chỉ thêm endpoint/field; không đổi tên hay ý nghĩa field cũ. Định dạng response và lỗi thống nhất cho mọi endpoint (qua API Resource và `ApiExceptionRenderer`).
-- **Response lỗi** luôn có `message` (câu tiếng Việt hiển thị được cho người dùng) và `code` (mã lỗi nghiệp vụ, ví dụ `QUEUE_NUMBER_CONFLICT`, `RECORD_LOCKED`); lỗi 422 có thêm `errors` (theo từng field, đúng định dạng mặc định của Laravel). Mã lỗi nền tảng đã chốt: `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `ACCOUNT_DISABLED` (403), `NOT_FOUND` (404), `CSRF_TOKEN_MISMATCH` (419), `VALIDATION_ERROR` (422), `INVALID_CREDENTIALS` (422), `SERVER_ERROR` (500), `CANNOT_LOCK_SELF` (409, quản trị viên tự khóa hoặc tự đổi vai trò của mình); mã do SP/trigger báo trả 409. Danh sách đầy đủ ghi trong `openapi.yaml`.
+- **Response lỗi** luôn có `message` (câu tiếng Việt hiển thị được cho người dùng) và `code` (mã lỗi nghiệp vụ, ví dụ `QUEUE_NUMBER_CONFLICT`, `RECORD_LOCKED`); lỗi 422 có thêm `errors` (theo từng field, đúng định dạng mặc định của Laravel). Mã lỗi nền tảng đã chốt: `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `ACCOUNT_DISABLED` (403), `NOT_FOUND` (404), `CSRF_TOKEN_MISMATCH` (419), `VALIDATION_ERROR` (422), `INVALID_CREDENTIALS` (422), `SERVER_ERROR` (500), `CANNOT_LOCK_SELF` (409, quản trị viên tự khóa hoặc tự đổi vai trò của mình); mã do SP/trigger báo trả 409. Danh sách đầy đủ ghi trong `docs/api/errors.yaml`.
 - **Danh mục trả về cho frontend** luôn có `code` và `name` (mục 7.7) để giao diện hiển thị nhãn từ `name` và ánh xạ màu/biểu tượng theo `code`.
-- **Tài liệu API là file OpenAPI** `docs/api/openapi.yaml`, viết song song với code. Một file dùng cho ba việc: frontend biết gọi gì, viết API test Playwright, và làm hợp đồng khi viết lại bằng Java.
+- **Tài liệu API theo chuẩn OpenAPI** trong `docs/api/`, viết song song với code: `openapi.yaml` là mục lục, `<module>.yaml` chứa API và kiểu dữ liệu của từng module, `errors.yaml` chứa mã lỗi, `common.yaml` chứa phần dùng chung. Dùng cho ba việc: frontend biết gọi gì, viết API test Playwright, và làm hợp đồng khi viết lại bằng Java.
 - **Xác thực bằng Laravel Sanctum**: giai đoạn 1 dùng chế độ SPA (cookie session + CSRF) cho web; giai đoạn 2 app bệnh nhân dùng API token của Sanctum, thêm bên cạnh, không sửa chức năng cũ. Model đăng nhập là `Account` (bảng `accounts`), cấu hình lại auth provider thay cho `User`. Không giới hạn số lần đăng nhập sai (bỏ ngày 2026-11-23).
 - **Cấu hình không hardcode**: mọi thứ đọc từ `.env` / `config/`. Khi sang Docker chỉ cần truyền biến môi trường.
 - Mật khẩu hash bằng BCrypt (mặc định của Laravel); Spring Security đọc được cùng định dạng nên tài khoản cũ dùng tiếp sau migrate.
@@ -637,7 +637,7 @@ repo/
 │   ├── TEST_GUIDE.md       # ngữ cảnh tự đủ khi làm kiểm thử (mục 3)
 │   ├── REPORT_GUIDE.md     # ngữ cảnh tự đủ khi viết báo cáo (mục 3)
 │   ├── erd/                # ERD dạng mã (DBML)
-│   ├── api/openapi.yaml    # tài liệu API
+│   ├── api/                # tài liệu API: openapi.yaml (mục lục), <module>.yaml, errors.yaml, common.yaml
 │   ├── features/           # mô tả từng chức năng, viết một lần, dùng lại cho báo cáo Web và DB
 │   ├── test-cases/         # bảng test case theo module (<module>.md, mẫu B mục 12.3)
 │   └── evidence/           # minh chứng, chia theo môn
