@@ -1,0 +1,194 @@
+# docs/api/admin.yaml
+# Nhân viên, nhật ký truy cập
+
+paths:
+  # /api/v1/staff
+  staff:
+    get:
+      tags: [Admin]
+      summary: Danh sách nhân viên
+      description: 'Quyền cần: `staff.manage`'
+      parameters:
+        - { name: keyword, in: query, schema: { type: string, maxLength: 100 }, description: 'Tìm theo họ tên, email, số điện thoại' }
+        - { name: role, in: query, schema: { type: string }, description: 'Mã vai trò, ví dụ doctor' }
+        - { name: specialty, in: query, schema: { type: string }, description: 'Mã chuyên khoa, ví dụ pediatrics' }
+        - $ref: './common.yaml#/parameters/Page'
+        - $ref: './common.yaml#/parameters/PerPage'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './common.yaml#/schemas/PaginatedMeta'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/schemas/Staff' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+        '422': { $ref: './errors.yaml#/responses/ValidationError' }
+    post:
+      tags: [Admin]
+      summary: Thêm nhân viên kèm tài khoản đăng nhập
+      description: 'Quyền cần: `staff.manage`. Ghi nhật ký `staff.create`.'
+      parameters:
+        - $ref: './common.yaml#/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/schemas/CreateStaffRequest' }
+      responses:
+        '201':
+          description: Đã thêm
+          content:
+            application/json:
+              schema: { $ref: '#/schemas/Staff' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+        '419': { $ref: './errors.yaml#/responses/Error' }
+        '422': { $ref: './errors.yaml#/responses/ValidationError' }
+
+  # /api/v1/staff/options
+  staff-options:
+    get:
+      tags: [Admin]
+      summary: Vai trò và chuyên khoa để chọn trong form nhân viên
+      description: 'Quyền cần: `staff.manage`'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/schemas/StaffOptions' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+
+  # /api/v1/staff/{id}
+  staff-item:
+    put:
+      tags: [Admin]
+      summary: Sửa nhân viên, đổi vai trò, cấp lại mật khẩu, khóa hoặc mở khóa
+      description: |
+        Quyền cần: `staff.manage`. Ghi nhật ký `staff.update`.
+        Không có xóa nhân viên: nghỉ việc thì gửi `is_active: false`, phiên đang mở của người đó hết hiệu lực ngay.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - $ref: './common.yaml#/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/schemas/UpdateStaffRequest' }
+      responses:
+        '200':
+          description: Đã lưu
+          content:
+            application/json:
+              schema: { $ref: '#/schemas/Staff' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+        '404': { $ref: './errors.yaml#/responses/Error' }
+        '409': { $ref: './errors.yaml#/responses/Error' }
+        '419': { $ref: './errors.yaml#/responses/Error' }
+        '422': { $ref: './errors.yaml#/responses/ValidationError' }
+
+  # /api/v1/access-logs
+  access-logs:
+    get:
+      tags: [Admin]
+      summary: Nhật ký truy cập (mới nhất trước)
+      description: 'Quyền cần: `staff.manage`'
+      parameters:
+        - { name: action, in: query, schema: { type: string }, description: 'auth.login, auth.login_failed, auth.logout, staff.create, staff.update, visit.cancel, medical_record.update, medical_record.lock, prescription.update' }
+        - { name: account_id, in: query, schema: { type: integer } }
+        - { name: from, in: query, schema: { type: string, format: date }, description: yyyy-MM-dd }
+        - { name: to, in: query, schema: { type: string, format: date }, description: yyyy-MM-dd }
+        - $ref: './common.yaml#/parameters/Page'
+        - $ref: './common.yaml#/parameters/PerPage'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './common.yaml#/schemas/PaginatedMeta'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/schemas/AccessLog' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+        '422': { $ref: './errors.yaml#/responses/ValidationError' }
+
+schemas:
+  Staff:
+    type: object
+    required: [id, full_name, phone, email, is_active, specialty, roles]
+    properties:
+      id: { type: integer }
+      full_name: { type: string }
+      phone: { type: [string, 'null'] }
+      email: { type: [string, 'null'] }
+      is_active: { type: boolean }
+      specialty:
+        oneOf:
+          - $ref: './common.yaml#/schemas/CatalogItem'
+          - type: 'null'
+      roles:
+        type: array
+        items: { $ref: './common.yaml#/schemas/CatalogItem' }
+  StaffOptions:
+    type: object
+    required: [roles, specialties]
+    properties:
+      roles:
+        type: array
+        items: { $ref: './common.yaml#/schemas/CatalogItem' }
+      specialties:
+        type: array
+        items: { $ref: './common.yaml#/schemas/CatalogItem' }
+  CreateStaffRequest:
+    type: object
+    required: [full_name, email, password, role]
+    properties:
+      full_name: { type: string, maxLength: 150 }
+      phone: { type: [string, 'null'], maxLength: 20 }
+      email: { type: string, format: email, maxLength: 191 }
+      role: { type: string, description: Mã vai trò, example: doctor }
+      specialty: { type: [string, 'null'], description: 'Mã chuyên khoa: bắt buộc với bác sĩ, vai trò khác thì để trống' }
+      password: { type: string, minLength: 8, maxLength: 72 }
+  UpdateStaffRequest:
+    type: object
+    required: [full_name, email, role, is_active]
+    properties:
+      full_name: { type: string, maxLength: 150 }
+      phone: { type: [string, 'null'], maxLength: 20 }
+      email: { type: string, format: email, maxLength: 191 }
+      role: { type: string, description: Mã vai trò, example: doctor }
+      specialty: { type: [string, 'null'], description: 'Mã chuyên khoa: bắt buộc với bác sĩ, vai trò khác thì để trống' }
+      password: { type: [string, 'null'], minLength: 8, maxLength: 72, description: Bỏ trống thì giữ mật khẩu cũ }
+      is_active: { type: boolean }
+  AccessLog:
+    type: object
+    required: [id, action, entity_type, entity_id, detail, ip_address, created_at, account]
+    properties:
+      id: { type: integer }
+      action: { type: string, example: auth.login }
+      entity_type: { type: [string, 'null'], example: accounts }
+      entity_id: { type: [integer, 'null'] }
+      detail: { type: [string, 'null'] }
+      ip_address: { type: [string, 'null'] }
+      created_at: { type: string, example: '2026-11-21 08:05:00' }
+      account:
+        type: [object, 'null']
+        properties:
+          id: { type: integer }
+          email: { type: string }

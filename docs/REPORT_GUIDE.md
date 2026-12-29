@@ -1,7 +1,7 @@
 # Report Guide: Hệ thống Quản lý Bệnh án
 
 > **File tự đủ khi viết báo cáo và quay video demo** (môn Lập trình Web, môn IE103 – Quản lý Thông tin; sau này là Chuyên đề và Đồ án tốt nghiệp). Chỉ cần dán **một file này** vào AI rồi đặt câu hỏi (mẫu câu lệnh ở mục 17).
-> Trích từ `docs/PROJECT_CONTEXT.md`. **Ngày đồng bộ: 2026-12-15.** Thứ tự ưu tiên khi mâu thuẫn: mẫu và yêu cầu chính thức của giảng viên > yêu cầu mới của trưởng nhóm > `PROJECT_CONTEXT.md` > file này.
+> Trích từ `docs/PROJECT_CONTEXT.md`. **Ngày đồng bộ: 2026-12-27.** Thứ tự ưu tiên khi mâu thuẫn: mẫu và yêu cầu chính thức của giảng viên > yêu cầu mới của trưởng nhóm > `PROJECT_CONTEXT.md` > file này.
 > Vị trí trong repo: `docs/REPORT_GUIDE.md`. Chỉ trưởng nhóm được sửa.
 
 ---
@@ -188,7 +188,7 @@ Giai đoạn sau chỉ **thêm** chức năng, không sửa nghiệp vụ, cấu
 | Thu phí | `services`, `invoices`, `invoice_items`, `payment_methods` |
 | Nhật ký | `access_logs` |
 
-Đã có trong `database/sql/V1`–`V3`: nhóm tài khoản, phân quyền, tổ chức, nhật ký và các bảng danh mục. Các bảng còn lại do trưởng nhóm tạo ở nền tảng (task NT-04) trước khi các phần bắt đầu.
+Tất cả bảng trên đã có trong `database/sql/` (`V1`, `V2`, `V4`); chi tiết cột ở `docs/erd/schema.dbml`.
 
 Quy ước: tên bảng/cột tiếng Anh `snake_case`, bảng số nhiều; khóa chính `id` kiểu `BIGINT UNSIGNED AUTO_INCREMENT`; khóa ngoại `<bảng số ít>_id`; bảng nghiệp vụ có `created_at`, `updated_at`, bảng cần lưu vết có `created_by`; engine InnoDB, `utf8mb4_unicode_ci`. Tên tiếng Việt chỉ dùng trong báo cáo và tân từ.
 
@@ -230,7 +230,7 @@ Dữ liệu sinh bằng script (seeder), luôn là **dữ liệu giả**. Có ha
 | SP, trigger, function, cursor | `database/sql/V*.sql` | Người phụ trách từng phần |
 | Kết quả chạy SQL, report, backup/restore | `docs/evidence/db/` | Người chạy, chụp ảnh |
 | Giao diện | Figma, ảnh chụp sản phẩm thật (`docs/evidence/web/`) | Người phụ trách từng phần |
-| API | `docs/api/openapi.yaml` | Người phụ trách từng phần |
+| API | `docs/api/` (mục lục: `openapi.yaml`) | Người phụ trách từng phần |
 | Test case, kết quả kiểm thử, bug | `docs/test-cases/<module>.md` (mẫu B), danh sách bug trên GitHub Issues, báo cáo HTML của Playwright, CI | Người phụ trách từng phần |
 | Tiến độ, phân công | Sheet "Kế hoạch chia việc môn Web" | Trưởng nhóm |
 | Lý do thiết kế | Mục 3 file này | Trưởng nhóm |

@@ -1,0 +1,59 @@
+# docs/api/errors.yaml
+# Lỗi của mọi API: danh sách mã lỗi và định dạng response lỗi.
+# Thêm mã lỗi mới thì thêm một dòng vào `codes`; API nào trả mã 409 nào thì ghi ở `description` của API đó.
+
+codes:
+  # Chung cho mọi API
+  - { code: UNAUTHENTICATED, status: 401, when: Chưa đăng nhập hoặc hết phiên }
+  - { code: FORBIDDEN, status: 403, when: Không có quyền }
+  - { code: NOT_FOUND, status: 404, when: Không tìm thấy }
+  - { code: CSRF_TOKEN_MISMATCH, status: 419, when: Thiếu hoặc sai CSRF token }
+  - { code: VALIDATION_ERROR, status: 422, when: 'Dữ liệu nhập không hợp lệ, có `errors` theo từng ô nhập' }
+  - { code: SERVER_ERROR, status: 500, when: 'Lỗi hệ thống, không lộ chi tiết' }
+
+  # Đăng nhập
+  - { code: INVALID_CREDENTIALS, status: 422, when: 'Sai email hoặc mật khẩu, có `errors.email`' }
+  - { code: ACCOUNT_DISABLED, status: 403, when: Tài khoản bị khóa }
+
+  # Nhân viên
+  - { code: CANNOT_LOCK_SELF, status: 409, when: Quản trị viên tự khóa hoặc tự đổi vai trò của mình }
+
+  # Lượt khám, hàng đợi
+  - { code: PATIENT_NOT_FOUND, status: 409, when: Bệnh nhân không tồn tại hoặc hồ sơ đã xóa }
+  - { code: DOCTOR_NOT_AVAILABLE, status: 409, when: Bác sĩ không còn làm việc hoặc chưa có chuyên khoa }
+  - { code: VISIT_ALREADY_OPEN, status: 409, when: Bệnh nhân đang có lượt khám chưa hoàn tất trong ngày }
+  - { code: APPOINTMENT_NOT_AVAILABLE, status: 409, when: 'Lịch hẹn không phải hôm nay, đã check-in hoặc đã hủy' }
+  - { code: VISIT_NOT_WAITING, status: 409, when: Hủy lượt khám không còn chờ khám }
+  - { code: VISIT_IN_PROGRESS, status: 409, when: Gọi người tiếp theo khi đang khám dở }
+  - { code: QUEUE_EMPTY, status: 409, when: Không còn bệnh nhân chờ khám }
+
+responses:
+  Error:
+    description: Lỗi chuẩn
+    content:
+      application/json:
+        schema: { $ref: '#/schemas/Error' }
+  ValidationError:
+    description: Dữ liệu không hợp lệ
+    content:
+      application/json:
+        schema: { $ref: '#/schemas/ValidationError' }
+
+schemas:
+  Error:
+    type: object
+    required: [message, code]
+    properties:
+      message: { type: string, description: Câu tiếng Việt hiển thị được cho người dùng }
+      code: { type: string, description: Mã lỗi UPPER_SNAKE_CASE }
+  ValidationError:
+    allOf:
+      - $ref: '#/schemas/Error'
+      - type: object
+        required: [errors]
+        properties:
+          errors:
+            type: object
+            additionalProperties:
+              type: array
+              items: { type: string }

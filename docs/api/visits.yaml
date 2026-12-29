@@ -1,0 +1,231 @@
+# docs/api/visits.yaml
+# Lượt khám, hàng đợi, check-in lịch hẹn
+
+paths:
+  # /api/v1/visits/options
+  options:
+    get:
+      tags: [Visits]
+      summary: Chuyên khoa kèm bác sĩ, đối tượng ưu tiên để chọn khi tạo lượt khám
+      description: 'Quyền cần: `visit.manage`'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/schemas/VisitOptions' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+
+  # /api/v1/visits/today
+  today:
+    get:
+      tags: [Visits]
+      summary: Lượt khám hôm nay, đã xếp đúng thứ tự
+      description: |
+        Quyền cần: `visit.manage`. Thứ tự: đang khám, chờ khám, chờ thanh toán, hoàn tất, hủy;
+        trong mỗi nhóm đối tượng ưu tiên trước, rồi theo số thứ tự. Trả mảng, không phân trang.
+      parameters:
+        - { name: doctor_id, in: query, schema: { type: integer }, description: 'Bỏ trống thì trả của mọi bác sĩ' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/schemas/Visit' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+        '422': { $ref: './errors.yaml#/responses/ValidationError' }
+
+  # /api/v1/visits
+  visits:
+    post:
+      tags: [Visits]
+      summary: Tạo lượt khám hôm nay, cấp số thứ tự
+      description: |
+        Quyền cần: `visit.manage`.
+        409: `PATIENT_NOT_FOUND`, `DOCTOR_NOT_AVAILABLE`, `VISIT_ALREADY_OPEN`.
+      parameters:
+        - $ref: './common.yaml#/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/schemas/CreateVisitRequest' }
+      responses:
+        '201':
+          description: Đã tạo
+          content:
+            application/json:
+              schema: { $ref: '#/schemas/Visit' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+        '409': { $ref: './errors.yaml#/responses/Error' }
+        '419': { $ref: './errors.yaml#/responses/Error' }
+        '422': { $ref: './errors.yaml#/responses/ValidationError' }
+
+  # /api/v1/visits/{id}/cancel
+  cancel:
+    post:
+      tags: [Visits]
+      summary: Hủy lượt khám đang chờ
+      description: |
+        Quyền cần: `visit.manage`. Ghi nhật ký `visit.cancel`.
+        409: `VISIT_NOT_WAITING` (đã được gọi khám, đã hoàn tất hoặc đã hủy).
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - $ref: './common.yaml#/parameters/XsrfToken'
+      responses:
+        '200':
+          description: Đã hủy
+          content:
+            application/json:
+              schema: { $ref: '#/schemas/Visit' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+        '404': { $ref: './errors.yaml#/responses/Error' }
+        '409': { $ref: './errors.yaml#/responses/Error' }
+        '419': { $ref: './errors.yaml#/responses/Error' }
+
+  # /api/v1/appointments/{id}/check-in
+  check-in:
+    post:
+      tags: [Visits]
+      summary: Check-in lịch hẹn hôm nay, tạo lượt khám với bác sĩ đã hẹn
+      description: |
+        Quyền cần: `appointment.manage`. Lịch hẹn chuyển sang "Đã check-in".
+        409: `APPOINTMENT_NOT_AVAILABLE` (không phải hôm nay, đã check-in hoặc đã hủy), `DOCTOR_NOT_AVAILABLE`, `VISIT_ALREADY_OPEN`.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - $ref: './common.yaml#/parameters/XsrfToken'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                priority_type: { type: [string, 'null'], description: Mã đối tượng ưu tiên }
+      responses:
+        '201':
+          description: Đã tạo lượt khám
+          content:
+            application/json:
+              schema: { $ref: '#/schemas/Visit' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+        '404': { $ref: './errors.yaml#/responses/Error' }
+        '409': { $ref: './errors.yaml#/responses/Error' }
+        '419': { $ref: './errors.yaml#/responses/Error' }
+        '422': { $ref: './errors.yaml#/responses/ValidationError' }
+
+  # /api/v1/doctor/queue
+  doctor-queue:
+    get:
+      tags: [Visits]
+      summary: Hàng đợi khám hôm nay của bác sĩ đang đăng nhập (gọi lặp lại để tự làm mới)
+      description: 'Quyền cần: `medical_record.manage`'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/schemas/DoctorQueue' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+
+  # /api/v1/doctor/queue/call-next
+  call-next:
+    post:
+      tags: [Visits]
+      summary: Gọi bệnh nhân kế tiếp, lượt khám chuyển sang "Đang khám"
+      description: |
+        Quyền cần: `medical_record.manage`. Người được gọi do hệ thống chọn.
+        409: `VISIT_IN_PROGRESS` (chưa khóa bệnh án của người đang khám), `QUEUE_EMPTY`.
+      parameters:
+        - $ref: './common.yaml#/parameters/XsrfToken'
+      responses:
+        '200':
+          description: Lượt khám vừa gọi
+          content:
+            application/json:
+              schema: { $ref: '#/schemas/Visit' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+        '409': { $ref: './errors.yaml#/responses/Error' }
+        '419': { $ref: './errors.yaml#/responses/Error' }
+
+schemas:
+  VisitOptions:
+    type: object
+    required: [specialties, priority_types]
+    properties:
+      specialties:
+        type: array
+        items:
+          allOf:
+            - $ref: './common.yaml#/schemas/CatalogItem'
+            - type: object
+              required: [doctors]
+              properties:
+                doctors:
+                  type: array
+                  items: { $ref: '#/schemas/Doctor' }
+      priority_types:
+        type: array
+        items: { $ref: './common.yaml#/schemas/CatalogItem' }
+  Doctor:
+    type: object
+    required: [id, full_name]
+    properties:
+      id: { type: integer }
+      full_name: { type: string }
+  CreateVisitRequest:
+    type: object
+    required: [patient_id, doctor_id]
+    properties:
+      patient_id: { type: integer }
+      doctor_id: { type: integer }
+      priority_type: { type: [string, 'null'], description: Mã đối tượng ưu tiên, example: elderly }
+      reason: { type: [string, 'null'], maxLength: 255 }
+  Visit:
+    type: object
+    required: [id, visit_date, queue_number, status, priority_type, reason, patient, doctor, specialty, called_at, created_at]
+    properties:
+      id: { type: integer }
+      visit_date: { type: string, format: date }
+      queue_number: { type: integer }
+      status: { $ref: './common.yaml#/schemas/CatalogItem' }
+      priority_type:
+        oneOf:
+          - $ref: './common.yaml#/schemas/CatalogItem'
+          - type: 'null'
+      reason: { type: [string, 'null'] }
+      patient:
+        type: object
+        required: [id, patient_code, full_name, date_of_birth, gender, phone]
+        properties:
+          id: { type: integer, description: 'Chỉ dùng cho đường dẫn, không hiển thị' }
+          patient_code: { type: string, example: BN000123 }
+          full_name: { type: string }
+          date_of_birth: { type: string, format: date }
+          gender: { type: string, enum: [male, female, other] }
+          phone: { type: [string, 'null'] }
+      doctor: { $ref: '#/schemas/Doctor' }
+      specialty: { $ref: './common.yaml#/schemas/CatalogItem' }
+      called_at: { type: [string, 'null'], description: Lúc được gọi vào khám }
+      created_at: { type: string, example: '2026-12-27 08:05:00' }
+  DoctorQueue:
+    type: object
+    required: [current, waiting]
+    properties:
+      current:
+        description: Bệnh nhân đang khám
+        oneOf:
+          - $ref: '#/schemas/Visit'
+          - type: 'null'
+      waiting:
+        type: array
+        description: Danh sách chờ theo đúng thứ tự gọi
+        items: { $ref: '#/schemas/Visit' }

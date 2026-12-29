@@ -1,7 +1,7 @@
 # Backend Guide: Hệ thống Quản lý Bệnh án
 
 > **File tự đủ khi làm phần Backend + Database** (Laravel 13, MySQL 8.4, SQL: bảng, stored procedure, trigger, function, cursor). Chỉ cần dán **một file này** vào AI rồi đặt câu hỏi (mẫu câu lệnh ở mục 15).
-> Trích từ `docs/PROJECT_CONTEXT.md`. **Ngày đồng bộ: 2026-12-15.** Nếu có mâu thuẫn, `PROJECT_CONTEXT.md` là bản đúng.
+> Trích từ `docs/PROJECT_CONTEXT.md`. **Ngày đồng bộ: 2026-12-27.** Nếu có mâu thuẫn, `PROJECT_CONTEXT.md` là bản đúng.
 > Vị trí trong repo: `docs/BACKEND_GUIDE.md`. Chỉ trưởng nhóm được sửa.
 
 ---
@@ -340,7 +340,7 @@ repo/
 
 ### 7.4 Hợp đồng API
 - Chỉ trả JSON (`routes/api.php`), không Blade. Tiền tố `/api/v1`; endpoint danh từ số nhiều `kebab-case` (`/api/v1/drug-batches`). Chỉ thêm endpoint/field; không đổi tên hay ý nghĩa field cũ.
-- **Tài liệu `docs/api/openapi.yaml`** viết song song với code: frontend dựa vào để gọi, Playwright dựa vào để test.
+- **Tài liệu API trong `docs/api/`** viết song song với code: frontend dựa vào để gọi, Playwright dựa vào để test. API và kiểu dữ liệu viết trong `<module>.yaml` của mình (mẫu: `admin.yaml`), thêm một dòng ở `openapi.yaml` (mục lục); mã lỗi mới thêm vào `errors.yaml`.
 - **Response lỗi** luôn có `message` (câu tiếng Việt hiển thị được), `code` (mã lỗi `UPPER_SNAKE_CASE`); lỗi 422 thêm `errors` theo field (định dạng mặc định Laravel). `ApiExceptionRenderer` lo việc này cho mọi endpoint; Service chỉ cần `throw new BusinessException('MÃ_LỖI', 'Câu tiếng Việt', 409)` hoặc để SP/trigger `SIGNAL`.
 
 | Mã HTTP | `code` nền tảng | Khi nào |
@@ -407,8 +407,6 @@ repo/
 
 | Nội dung | Ảnh hưởng |
 |---|---|
-| Cảnh báo dị ứng: chặn hẳn hay cho bác sĩ xác nhận rồi tiếp tục | API kê đơn |
-| Cấp phát: chỉ FEFO tự động hay cho chọn lô tay | SP cấp phát |
 | Khoảng thời gian polling hàng đợi, chuông thông báo | API hàng đợi, thông báo |
 | Phạm vi MVP giai đoạn 2–3 | Giai đoạn 2–3 |
 

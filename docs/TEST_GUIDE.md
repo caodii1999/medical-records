@@ -1,7 +1,7 @@
 # Test Guide: Hệ thống Quản lý Bệnh án
 
 > **File tự đủ khi làm phần kiểm thử**: test case thủ công, báo lỗi, và kiểm thử tự động bằng **Playwright (TypeScript) theo mô hình Page Object** cho API và giao diện. Chỉ cần dán **một file này** vào AI rồi đặt câu hỏi (mẫu câu lệnh ở mục 15).
-> Trích từ `docs/PROJECT_CONTEXT.md`. **Ngày đồng bộ: 2026-12-15.** Nếu có mâu thuẫn, `PROJECT_CONTEXT.md` là bản đúng.
+> Trích từ `docs/PROJECT_CONTEXT.md`. **Ngày đồng bộ: 2026-12-27.** Nếu có mâu thuẫn, `PROJECT_CONTEXT.md` là bản đúng.
 > Vị trí trong repo: `docs/TEST_GUIDE.md`. Chỉ trưởng nhóm được sửa.
 
 ---
@@ -100,7 +100,7 @@ Lễ tân: Tìm BN → (Thêm BN) / (Check-in lịch hẹn) → Tạo lượt kh
 
 ## 4. API dưới góc nhìn kiểm thử
 
-- Tiền tố `/api/v1`, endpoint danh từ số nhiều `kebab-case`. Danh sách endpoint, request/response, mã lỗi: `docs/api/openapi.yaml`.
+- Tiền tố `/api/v1`, endpoint danh từ số nhiều `kebab-case`. Danh sách endpoint: `docs/api/openapi.yaml`; request/response: `docs/api/<module>.yaml`; mã lỗi: `docs/api/errors.yaml`.
 - **Response lỗi**: `message` (câu tiếng Việt), `code` (mã lỗi `UPPER_SNAKE_CASE`), lỗi 422 có thêm `errors` theo field.
 
 | Mã HTTP | `code` | Khi nào |
@@ -203,7 +203,7 @@ e2e/
 ```
 Module dùng tên chữ thường `kebab-case`: `patients`, `appointments`, `visits`, `vital-signs`, `medical-records`, `prescriptions`, `pharmacy`, `billing`, `reports`, `notifications`, `admin`, `auth`.
 
-**Các file mẫu để copy cách làm**: page object `pages/StaffListPage.ts`, API object `apis/StaffApi.ts`, API test `tests/api/admin/staff.spec.ts`, UI test `tests/ui/admin/staff-list.spec.ts`. Bộ mẫu hiện có 20 test (TC-AUTH-001..010, TC-ADMIN-001..010).
+**Các file mẫu để copy cách làm**: page object `pages/StaffListPage.ts`, API object `apis/StaffApi.ts`, API test `tests/api/admin/staff.spec.ts`, UI test `tests/ui/admin/staff-list.spec.ts`. Bộ mẫu: TC-AUTH-001..010, TC-ADMIN-001..010.
 
 ### 6.1 Biến môi trường (`.env.e2e`)
 | Biến | Ý nghĩa |
@@ -572,6 +572,4 @@ Dán file này vào AI trước, rồi dùng (sửa phần trong `< >`):
 
 | Nội dung | Mục |
 |---|---|
-| Cảnh báo dị ứng: chặn hẳn hay cho xác nhận | 3, 8 |
-| Cấp phát: có cho chọn lô tay không | 3, 8 |
 | Khoảng thời gian polling (hàng đợi, chuông thông báo) | 7 |

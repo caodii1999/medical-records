@@ -1,0 +1,83 @@
+# docs/api/auth.yaml
+# Đăng nhập, đăng xuất, người đang đăng nhập
+
+paths:
+  # /sanctum/csrf-cookie
+  csrf-cookie:
+    get:
+      tags: [Auth]
+      summary: Lấy cookie XSRF-TOKEN
+      security: []
+      responses:
+        '204':
+          description: Đã đặt cookie XSRF-TOKEN và cookie phiên
+
+  # /api/v1/auth/login
+  login:
+    post:
+      tags: [Auth]
+      summary: Đăng nhập
+      description: Ghi nhật ký `auth.login` hoặc `auth.login_failed`.
+      security: []
+      parameters:
+        - $ref: './common.yaml#/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Đăng nhập thành công
+          content:
+            application/json:
+              schema: { $ref: '#/schemas/AuthUser' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+        '419': { $ref: './errors.yaml#/responses/Error' }
+        '422': { $ref: './errors.yaml#/responses/ValidationError' }
+
+  # /api/v1/auth/logout
+  logout:
+    post:
+      tags: [Auth]
+      summary: Đăng xuất (hủy phiên)
+      parameters:
+        - $ref: './common.yaml#/parameters/XsrfToken'
+      responses:
+        '204': { description: Đã đăng xuất }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '419': { $ref: './errors.yaml#/responses/Error' }
+
+  # /api/v1/auth/me
+  me:
+    get:
+      tags: [Auth]
+      summary: Người đang đăng nhập, vai trò và mã quyền (frontend sinh menu/route)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/schemas/AuthUser' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+
+schemas:
+  LoginRequest:
+    type: object
+    required: [email, password]
+    properties:
+      email: { type: string, format: email, maxLength: 191 }
+      password: { type: string, maxLength: 255 }
+  AuthUser:
+    type: object
+    required: [full_name, email, roles, permissions]
+    properties:
+      full_name: { type: string }
+      email: { type: string }
+      roles:
+        type: array
+        items: { $ref: './common.yaml#/schemas/CatalogItem' }
+      permissions:
+        type: array
+        description: Mã quyền `<đối tượng>.<hành động>`, ví dụ visit.manage
+        items: { type: string }
