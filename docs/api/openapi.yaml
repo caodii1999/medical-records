@@ -31,6 +31,7 @@ tags:
   - name: Auth
   - name: Admin
   - name: Visits
+  - name: MedicalRecords
 paths:
   /sanctum/csrf-cookie: { $ref: './auth.yaml#/paths/csrf-cookie' }
   /api/v1/auth/login: { $ref: './auth.yaml#/paths/login' }
@@ -49,6 +50,13 @@ paths:
   /api/v1/appointments/{id}/check-in: { $ref: './visits.yaml#/paths/check-in' }
   /api/v1/doctor/queue: { $ref: './visits.yaml#/paths/doctor-queue' }
   /api/v1/doctor/queue/call-next: { $ref: './visits.yaml#/paths/call-next' }
+
+  /api/v1/visits/{id}/exam: { $ref: './medical-records.yaml#/paths/exam' }
+  /api/v1/visits/{id}/vital-signs: { $ref: './medical-records.yaml#/paths/vital-signs' }
+  /api/v1/visits/{id}/medical-record: { $ref: './medical-records.yaml#/paths/medical-record' }
+  /api/v1/visits/{id}/medical-record/lock: { $ref: './medical-records.yaml#/paths/lock' }
+  /api/v1/visits/{id}/medical-record/addenda: { $ref: './medical-records.yaml#/paths/addenda' }
+  /api/v1/icd10-codes: { $ref: './medical-records.yaml#/paths/icd10-codes' }
 
 components:
   securitySchemes:

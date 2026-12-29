@@ -6,6 +6,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Lượt khám (bảng `visits`). Thêm mới qua `sp_create_visit`, không dùng create(). */
 class Visit extends Model
@@ -41,5 +43,15 @@ class Visit extends Model
     public function priorityType(): BelongsTo
     {
         return $this->belongsTo(PriorityType::class);
+    }
+
+    public function vitalSigns(): HasMany
+    {
+        return $this->hasMany(VitalSign::class);
+    }
+
+    public function medicalRecord(): HasOne
+    {
+        return $this->hasOne(MedicalRecord::class);
     }
 }

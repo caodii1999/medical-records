@@ -27,6 +27,12 @@ codes:
   - { code: VISIT_IN_PROGRESS, status: 409, when: Gọi người tiếp theo khi đang khám dở }
   - { code: QUEUE_EMPTY, status: 409, when: Không còn bệnh nhân chờ khám }
 
+  # Khám bệnh, bệnh án
+  - { code: VISIT_NOT_IN_PROGRESS, status: 409, when: 'Ghi sinh hiệu, bệnh án khi lượt khám không ở trạng thái đang khám' }
+  - { code: DIAGNOSIS_REQUIRED, status: 409, when: Khóa bệnh án khi chưa có chẩn đoán }
+  - { code: RECORD_LOCKED, status: 409, when: Sửa hoặc khóa lại bệnh án đã khóa }
+  - { code: RECORD_NOT_LOCKED, status: 409, when: Bổ sung bệnh án chưa khóa }
+
 responses:
   Error:
     description: Lỗi chuẩn

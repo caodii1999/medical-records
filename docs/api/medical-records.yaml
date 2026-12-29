@@ -1,0 +1,259 @@
+# docs/api/medical-records.yaml
+# Khám bệnh: sinh hiệu, bệnh án, chẩn đoán ICD-10, khóa, bổ sung
+
+paths:
+  # /api/v1/visits/{id}/exam
+  exam:
+    get:
+      tags: [MedicalRecords]
+      summary: Toàn bộ dữ liệu của màn hình khám bệnh
+      description: |
+        Quyền cần: `medical_record.manage`. Bác sĩ khác xem được, không ghi được.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer }, description: Mã lượt khám }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/schemas/Exam' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+        '404': { $ref: './errors.yaml#/responses/Error' }
+
+  # /api/v1/visits/{id}/vital-signs
+  vital-signs:
+    put:
+      tags: [MedicalRecords]
+      summary: Lưu sinh hiệu (thay toàn bộ)
+      description: |
+        Quyền cần: `medical_record.manage`, và phải là bác sĩ phụ trách lượt khám (người khác nhận 403).
+        Chỉ số không gửi lên coi như chưa đo.
+        409: `VISIT_NOT_IN_PROGRESS`.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer }, description: Mã lượt khám }
+        - $ref: './common.yaml#/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/schemas/SaveVitalSignsRequest' }
+      responses:
+        '200':
+          description: Toàn bộ dữ liệu màn hình khám sau khi lưu
+          content:
+            application/json:
+              schema: { $ref: '#/schemas/Exam' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+        '404': { $ref: './errors.yaml#/responses/Error' }
+        '409': { $ref: './errors.yaml#/responses/Error' }
+        '419': { $ref: './errors.yaml#/responses/Error' }
+        '422': { $ref: './errors.yaml#/responses/ValidationError' }
+
+  # /api/v1/visits/{id}/medical-record
+  medical-record:
+    put:
+      tags: [MedicalRecords]
+      summary: Lưu bệnh án và chẩn đoán (thay toàn bộ)
+      description: |
+        Quyền cần: `medical_record.manage`, và phải là bác sĩ phụ trách lượt khám (người khác nhận 403).
+        Cho lưu dở, chưa cần chẩn đoán. Chẩn đoán đầu danh sách là chẩn đoán chính.
+        409: `VISIT_NOT_IN_PROGRESS`, `RECORD_LOCKED`.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer }, description: Mã lượt khám }
+        - $ref: './common.yaml#/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/schemas/SaveMedicalRecordRequest' }
+      responses:
+        '200':
+          description: Toàn bộ dữ liệu màn hình khám sau khi lưu
+          content:
+            application/json:
+              schema: { $ref: '#/schemas/Exam' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+        '404': { $ref: './errors.yaml#/responses/Error' }
+        '409': { $ref: './errors.yaml#/responses/Error' }
+        '419': { $ref: './errors.yaml#/responses/Error' }
+        '422': { $ref: './errors.yaml#/responses/ValidationError' }
+
+  # /api/v1/visits/{id}/medical-record/lock
+  lock:
+    post:
+      tags: [MedicalRecords]
+      summary: Hoàn tất, khóa bệnh án
+      description: |
+        Quyền cần: `medical_record.manage`, và phải là bác sĩ phụ trách lượt khám (người khác nhận 403).
+        Lượt khám chuyển sang "Chờ thanh toán". Không mở khóa lại được.
+        409: `DIAGNOSIS_REQUIRED`, `RECORD_LOCKED`.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer }, description: Mã lượt khám }
+        - $ref: './common.yaml#/parameters/XsrfToken'
+      responses:
+        '200':
+          description: Toàn bộ dữ liệu màn hình khám sau khi lưu
+          content:
+            application/json:
+              schema: { $ref: '#/schemas/Exam' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+        '404': { $ref: './errors.yaml#/responses/Error' }
+        '409': { $ref: './errors.yaml#/responses/Error' }
+        '419': { $ref: './errors.yaml#/responses/Error' }
+
+  # /api/v1/visits/{id}/medical-record/addenda
+  addenda:
+    post:
+      tags: [MedicalRecords]
+      summary: Bổ sung bệnh án đã khóa
+      description: |
+        Quyền cần: `medical_record.manage`, và phải là bác sĩ phụ trách lượt khám (người khác nhận 403).
+        409: `RECORD_NOT_LOCKED`.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer }, description: Mã lượt khám }
+        - $ref: './common.yaml#/parameters/XsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/schemas/CreateAddendumRequest' }
+      responses:
+        '200':
+          description: Toàn bộ dữ liệu màn hình khám sau khi lưu
+          content:
+            application/json:
+              schema: { $ref: '#/schemas/Exam' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+        '404': { $ref: './errors.yaml#/responses/Error' }
+        '409': { $ref: './errors.yaml#/responses/Error' }
+        '419': { $ref: './errors.yaml#/responses/Error' }
+        '422': { $ref: './errors.yaml#/responses/ValidationError' }
+
+  # /api/v1/icd10-codes
+  icd10-codes:
+    get:
+      tags: [MedicalRecords]
+      summary: Tìm mã bệnh ICD-10
+      description: 'Quyền cần: `medical_record.manage`. Trả mảng, tối đa 20 mã.'
+      parameters:
+        - { name: keyword, in: query, schema: { type: string, maxLength: 100 }, description: 'Đầu mã hoặc một phần tên bệnh, không phân biệt dấu' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: './common.yaml#/schemas/CatalogItem' }
+        '401': { $ref: './errors.yaml#/responses/Error' }
+        '403': { $ref: './errors.yaml#/responses/Error' }
+        '422': { $ref: './errors.yaml#/responses/ValidationError' }
+
+schemas:
+  Exam:
+    type: object
+    required: [visit, medical_histories, allergies, vital_signs, medical_record]
+    properties:
+      visit: { $ref: './visits.yaml#/schemas/Visit' }
+      medical_histories:
+        type: array
+        description: Tiền sử bệnh
+        items:
+          type: object
+          required: [condition_name, note]
+          properties:
+            condition_name: { type: string }
+            note: { type: [string, 'null'] }
+      allergies:
+        type: array
+        description: Dị ứng thuốc
+        items:
+          type: object
+          required: [name, reaction]
+          properties:
+            name: { type: string, description: Tên thuốc hoặc hoạt chất }
+            reaction: { type: [string, 'null'] }
+      vital_signs:
+        type: array
+        description: 'Đủ mọi loại trong danh mục, dùng để sinh ô nhập'
+        items:
+          type: object
+          required: [type, name, unit, value]
+          properties:
+            type: { type: string, example: pulse }
+            name: { type: string, example: Mạch }
+            unit: { type: [string, 'null'], example: lần/phút }
+            value: { type: [number, 'null'], description: 'null là chưa đo' }
+      medical_record:
+        description: 'null là chưa ghi bệnh án'
+        oneOf:
+          - $ref: '#/schemas/MedicalRecord'
+          - type: 'null'
+  MedicalRecord:
+    type: object
+    required: [symptoms, examination, treatment_plan, diagnoses, is_locked, locked_at, addenda]
+    properties:
+      symptoms: { type: [string, 'null'], description: Triệu chứng }
+      examination: { type: [string, 'null'], description: Kết quả khám }
+      treatment_plan: { type: [string, 'null'], description: Hướng điều trị }
+      diagnoses:
+        type: array
+        description: Chẩn đoán chính đứng đầu
+        items:
+          allOf:
+            - $ref: './common.yaml#/schemas/CatalogItem'
+            - type: object
+              required: [is_primary, note]
+              properties:
+                is_primary: { type: boolean }
+                note: { type: [string, 'null'] }
+      is_locked: { type: boolean }
+      locked_at: { type: [string, 'null'] }
+      addenda:
+        type: array
+        description: 'Các lần bổ sung, cũ trước'
+        items:
+          type: object
+          required: [content, author, created_at]
+          properties:
+            content: { type: string }
+            author: { type: [string, 'null'], description: Họ tên người bổ sung }
+            created_at: { type: string }
+  SaveVitalSignsRequest:
+    type: object
+    required: [vital_signs]
+    properties:
+      vital_signs:
+        type: array
+        items:
+          type: object
+          required: [type, value]
+          properties:
+            type: { type: string, example: temperature }
+            value: { type: number, exclusiveMinimum: 0, maximum: 500, example: 37.5 }
+  SaveMedicalRecordRequest:
+    type: object
+    required: [diagnoses]
+    properties:
+      symptoms: { type: [string, 'null'], maxLength: 5000 }
+      examination: { type: [string, 'null'], maxLength: 5000 }
+      treatment_plan: { type: [string, 'null'], maxLength: 5000 }
+      diagnoses:
+        type: array
+        maxItems: 10
+        items:
+          type: object
+          required: [code]
+          properties:
+            code: { type: string, example: J20.9 }
+            note: { type: [string, 'null'], maxLength: 255 }
+  CreateAddendumRequest:
+    type: object
+    required: [content]
+    properties:
+      content: { type: string, maxLength: 5000 }
