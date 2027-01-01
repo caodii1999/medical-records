@@ -5,10 +5,10 @@ export type CreateVisitBody = { patient_id: number; doctor_id: number; priority_
 export type Visit = {
   id: number;
   queue_number: number;
-  status: { code: string };
+  status: { code: string; name: string };
   priority_type: { code: string } | null;
-  patient: { id: number };
-  doctor: { id: number };
+  patient: { id: number; patient_code: string; full_name: string };
+  doctor: { id: number; full_name: string };
 };
 
 export class VisitApi {

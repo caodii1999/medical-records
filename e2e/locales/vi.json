@@ -37,6 +37,17 @@
       "save": "Lưu"
     }
   },
+  "todayQueue": {
+    "title": "Hàng đợi hôm nay",
+    "doctor": "Bác sĩ",
+    "statusFilter": "Lọc theo trạng thái lượt khám",
+    "cancel": "Hủy lượt khám",
+    "reconnecting": "Đang kết nối lại"
+  },
+  "doctorQueue": {
+    "waiting": "Danh sách chờ",
+    "callNext": "Gọi bệnh nhân"
+  },
   "accessLog": {
     "action": "Hành động",
     "filter": "Lọc",

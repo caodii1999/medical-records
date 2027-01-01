@@ -5,6 +5,8 @@ const EMAILS = {
   RECEPTIONIST: 'letan1@phongkham.test',
   RECEPTIONIST_2: 'letan2@phongkham.test',
   DOCTOR: 'bacsi1@phongkham.test',
+  // Bác sĩ có người chờ nhưng chưa khám ai trong dữ liệu mẫu
+  DOCTOR_2: 'bacsi3@phongkham.test',
   ADMIN: 'admin@phongkham.test',
 };
 

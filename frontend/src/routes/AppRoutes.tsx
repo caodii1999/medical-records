@@ -6,6 +6,8 @@ import { StaffListPage } from '../features/admin/StaffListPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { InProgressPage } from '../features/common/InProgressPage';
 import { NotFoundPage } from '../features/common/NotFoundPage';
+import { DoctorQueuePage } from '../features/visits/DoctorQueuePage';
+import { TodayQueuePage } from '../features/visits/TodayQueuePage';
 import { AppLayout } from '../layouts/AppLayout';
 import { PrintLayout } from '../layouts/PrintLayout';
 import { HomeRedirect } from './HomeRedirect';
@@ -20,6 +22,8 @@ import type { AppRoute } from './routeTable';
  * Đường dẫn chưa gắn thì hiện trang "Đang phát triển".
  */
 const PAGES: Record<string, ComponentType> = {
+  'visits/today': TodayQueuePage,
+  'doctor/queue': DoctorQueuePage,
   'admin/staff': StaffListPage,
   'admin/access-logs': AccessLogListPage,
 };

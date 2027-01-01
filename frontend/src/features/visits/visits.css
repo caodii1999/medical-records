@@ -1,0 +1,65 @@
+/* Dùng chung cho các màn hình trong features/visits */
+.visits-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.visits-subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.visits-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.visits-doctor-filter {
+  width: 17.5rem;
+}
+
+.visits-waiting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.visits-no-current {
+  padding: var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+}
+
+.visits-current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+
+.visits-current-number {
+  color: var(--color-primary);
+  font-size: var(--font-size-xl);
+}
+
+.visits-current-patient {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.visits-current-patient h3 {
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-lg);
+}
+
+.visits-current-patient p {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
