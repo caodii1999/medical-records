@@ -15,3 +15,13 @@ export function formatDate(value: string): string {
 export function formatDateTime(value: string): string {
   return `${formatDate(value)} ${value.slice(11, 16)}`;
 }
+
+/** Giờ trên máy người dùng → 09:42 */
+export function formatTime(value: Date): string {
+  return value.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+/** Ngày trên máy người dùng → 20/11/2026 */
+export function formatDay(value: Date): string {
+  return value.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}

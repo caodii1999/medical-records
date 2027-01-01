@@ -24,9 +24,9 @@ export function QueueTicket({ queueNumber, state = 'waiting', children, testId }
 }
 
 /** Danh sách phiếu, giữ đúng thứ tự API trả về. */
-export function QueueTicketList({ children, testId }: { children: ReactNode; testId?: string }) {
+export function QueueTicketList({ children, label, testId }: { children: ReactNode; label?: string; testId?: string }) {
   return (
-    <ol className="queue-ticket-list" data-testid={testId}>
+    <ol className="queue-ticket-list" aria-label={label} data-testid={testId}>
       {children}
     </ol>
   );

@@ -1,0 +1,137 @@
+.visit-ticket-list {
+  --visit-ticket-columns: 6rem minmax(0, 1fr) 9.5rem 10.5rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.visit-ticket-list.has-actions {
+  --visit-ticket-columns: 6rem minmax(0, 1.5fr) minmax(0, 1fr) 9rem 10rem 7.25rem;
+}
+
+/* Tiêu đề cột thẳng hàng với phiếu: cuống 6.625rem, phần còn lại có lề như nội dung phiếu. */
+.visit-ticket-columns {
+  display: flex;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}
+
+.visit-ticket-columns-number {
+  flex: 0 0 6.625rem;
+  text-align: center;
+}
+
+.visit-ticket-columns .visit-ticket {
+  padding: 0 var(--space-4);
+}
+
+.visit-ticket {
+  display: grid;
+  flex: 1;
+  grid-template-columns: var(--visit-ticket-columns);
+  align-items: center;
+  column-gap: var(--space-3);
+  min-width: 0;
+}
+
+.queue-ticket .visit-ticket-code,
+.queue-ticket .visit-ticket-doctor {
+  color: var(--color-text-muted);
+}
+
+.queue-ticket-current .visit-ticket-code,
+.queue-ticket-current .visit-ticket-doctor {
+  color: inherit;
+}
+
+.queue-ticket .visit-ticket-patient {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.visit-ticket-name {
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.queue-ticket-completed .visit-ticket-name,
+.queue-ticket-cancelled .visit-ticket-name {
+  font-weight: 400;
+}
+
+.visit-ticket-action {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Máy tính bảng: mã bệnh nhân và bác sĩ xuống dưới họ tên, avatar đứng riêng một cột. */
+@media (width < 1200px) {
+  .visit-ticket-list {
+    --visit-ticket-columns: 2.25rem minmax(0, 1fr) 9rem 10rem;
+  }
+
+  .visit-ticket-list.has-actions {
+    --visit-ticket-columns: 2.25rem minmax(0, 1fr) 9rem 10rem 7.25rem;
+  }
+
+  .visit-ticket-columns .visit-ticket-code,
+  .visit-ticket-columns .visit-ticket-doctor {
+    display: none;
+  }
+
+  .visit-ticket-columns .visit-ticket-patient {
+    grid-column: span 2;
+  }
+
+  .queue-ticket .visit-ticket-patient {
+    display: contents;
+  }
+
+  .queue-ticket .visit-ticket-patient img {
+    grid-row: 1 / span 3;
+    grid-column: 1;
+  }
+
+  .queue-ticket .visit-ticket-name {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .queue-ticket .visit-ticket-code,
+  .queue-ticket .visit-ticket-doctor {
+    grid-column: 2;
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-sm);
+  }
+
+  .queue-ticket .visit-ticket-code {
+    grid-row: 2;
+  }
+
+  .queue-ticket .visit-ticket-doctor {
+    grid-row: 3;
+  }
+
+  .queue-ticket .visit-ticket-priority,
+  .queue-ticket .visit-ticket-status,
+  .queue-ticket .visit-ticket-action {
+    grid-row: 1 / span 3;
+  }
+
+  .queue-ticket .visit-ticket-priority {
+    grid-column: 3;
+  }
+
+  .queue-ticket .visit-ticket-status {
+    grid-column: 4;
+  }
+
+  .queue-ticket .visit-ticket-action {
+    grid-column: 5;
+  }
+}
